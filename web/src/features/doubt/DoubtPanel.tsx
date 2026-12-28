@@ -3,13 +3,13 @@ import { Matcher, type Answer } from "../../engine/match";
 import { api } from "../../lib/api";
 import { canListen, useListener, type ListenProblem } from "../../lib/listen";
 import type { Doubt, Lang, Pack, Section } from "../../lib/pack";
-import { useWords } from "../../lib/words";
+import { useWords, type Phrase } from "../../lib/words";
 import { Icon } from "../../ui/icons";
 import { ReadAloud } from "../../ui/ReadAloud";
 import { Sheet } from "../../ui/Sheet";
 
-const PROBLEMS: Record<ListenProblem, string> = {
-  unsupported: "This browser cannot turn speech into text. Type your doubt below, or open Bridge in Chrome.",
+const PROBLEMS: Record<ListenProblem, Phrase> = {
+  unsupported: "This browser cannot turn speech into text. Type your doubt, or open Bridge in Chrome.",
   blocked: "The microphone is switched off for this page. Allow it in the browser's address bar, or type your doubt.",
   silent: "We did not hear anything. Hold the phone closer and try again.",
   offline: "Voice needs the internet. Typing works offline.",
@@ -59,7 +59,7 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
         {!reply && (
           <>
             <fieldset className="speak-lang">
-              <legend className="sr">Language you will speak</legend>
+              <legend className="sr">{words("Language you will speak")}</legend>
               {(["te", "en"] as const).map((value) => (
                 <label key={value}>
                   <input type="radio" name="speak" checked={lang === value} onChange={() => setLang(value)} />
@@ -78,7 +78,7 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
             </p>
             {listener.problem && (
               <p className="notice" role="alert">
-                {PROBLEMS[listener.problem]}
+                {words(PROBLEMS[listener.problem])}
               </p>
             )}
             <form
@@ -98,7 +98,7 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
             </form>
             {common.length > 0 && (
               <div className="stack" style={{ "--gap": "8px" } as React.CSSProperties}>
-                <h3 className="doubt-common">In this section</h3>
+                <h3 className="doubt-common">{words("In this section")}</h3>
                 <ul className="doubt-list">
                   {common.map((d) => (
                     <li key={d.id}>
@@ -110,7 +110,7 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
                 </ul>
               </div>
             )}
-            {canListen() && <p className="soft small">Your browser turns speech into text using its own online service. Bridge does not keep the recording.</p>}
+            {canListen() && <p className="soft small">{words("Your browser turns speech into text using its own online service. Bridge does not keep the recording.")}</p>}
           </>
         )}
 
@@ -120,7 +120,7 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
             {reply.answer.kind === "answer" && <Prepared pack={pack} doubt={reply.answer.doubt} onShow={show} />}
             {reply.answer.kind === "passage" && (
               <>
-                <p>This part of the chapter talks about it.</p>
+                <p>{words("This part of the chapter talks about it.")}</p>
                 <blockquote className="passage" lang="en">
                   {reply.answer.text}
                 </blockquote>
@@ -149,22 +149,20 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
             )}
             {reply.answer.kind === "none" && (
               <>
-                <h3>This is not in the chapter.</h3>
-                <p>
-                  Bridge only answers from the pages in front of you, so it will not guess. <span lang="te">ఈ పాఠంలో దీనికి జవాబు లేదు.</span>
-                </p>
+                <h3>{words("This is not in the chapter.")}</h3>
+                <p>{words("Bridge only answers from the pages in front of you, so it will not guess.")}</p>
                 {kept === "yes" ? (
-                  <p className="notice">Your teacher will see this doubt. Your name is not sent.</p>
+                  <p className="notice">{words("Your teacher will see this doubt. Your name is not sent.")}</p>
                 ) : (
                   <button type="button" className="button quiet" disabled={kept === "sending"} onClick={() => void send()}>
-                    Send it to the teacher
+                    {words("Send it to the teacher")}
                   </button>
                 )}
-                {kept === "failed" && <p className="notice">It could not be sent from here. Write it down and ask in class.</p>}
+                {kept === "failed" && <p className="notice">{words("It could not be sent from here. Write it down and ask in class.")}</p>}
               </>
             )}
             <button type="button" className="button" onClick={again}>
-              <Icon name="mic" /> Ask another
+              <Icon name="mic" /> {words("Ask another")}
             </button>
           </div>
         )}

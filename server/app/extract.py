@@ -36,6 +36,10 @@ class Item:
     page: int
     text: str = ""
     image: bytes | None = None
+    #: Words printed inside a figure or a table, for someone who cannot see it.
+    words: list[str] = field(default_factory=list)
+    top: float = 0
+    column: int = 0
 
 
 @dataclass
@@ -83,8 +87,10 @@ def read_pdf(data: bytes, max_pages: int) -> Chapter:
         lines: list[_Line] = []
         figures: list[Item] = []
         for number, page in enumerate(book.pages, 1):
-            lines += _lines(page, number)
-            figures += _pictures(page, number, data)
+            mine = _lines(page, number)
+            inside, found = _pictures(page, number, data, mine)
+            lines += [line for line in mine if id(line) not in inside]
+            figures += found
             page.close()
     if sum(len(line.text) for line in lines) < 60 * count:
         return _scanned(data, count)
@@ -92,7 +98,7 @@ def read_pdf(data: bytes, max_pages: int) -> Chapter:
 
 
 def _lines(page: Any, number: int) -> list[_Line]:
-    words = page.extract_words(extra_attrs=["size", "fontname"], use_text_flow=False, keep_blank_chars=False)
+    words = page.extract_words(extra_attrs=["size", "fontname"], use_text_flow=False, keep_blank_chars=False, x_tolerance_ratio=0.15)
     if not words:
         return []
     split = _gutter(words, float(page.width))
@@ -155,28 +161,110 @@ def _drop_repeats(lines: list[_Line], pages: int) -> list[_Line]:
     return keep
 
 
-def _pictures(page: Any, number: int, data: bytes) -> list[Item]:
-    area = float(page.width) * float(page.height)
-    boxes = []
-    for image in page.images:
-        x0, top, x1, bottom = (max(0.0, float(image[k])) for k in ("x0", "top", "x1", "bottom"))
-        x1, bottom = min(x1, float(page.width)), min(bottom, float(page.height))
-        size = (x1 - x0) * (bottom - top)
-        if x1 - x0 > 60 and bottom - top > 50 and area * 0.012 < size < area * 0.8:
-            boxes.append((x0, top, x1, bottom))
-    if not boxes:
-        return []
+Box = tuple[float, float, float, float]
+
+
+def _clusters(page: Any) -> list[tuple[Box, int]]:
+    """Join the shapes and pictures on a page that touch each other. Returns each group with its number of parts."""
+    width, height = float(page.width), float(page.height)
+    boxes: list[tuple[Box, int]] = []
+    for shape in [*page.images, *page.rects, *page.curves, *page.lines]:
+        x0, x1 = sorted((min(max(float(shape["x0"]), 0), width), min(max(float(shape["x1"]), 0), width)))
+        top, bottom = sorted((min(max(float(shape["top"]), 0), height), min(max(float(shape["bottom"]), 0), height)))
+        if (x1 - x0) * (bottom - top) < width * height * 0.7:  # a page background is not a figure
+            boxes.append(((x0, top, x1, bottom), 1))
+    if len(boxes) > 6000:
+        boxes = [b for b in boxes if (b[0][2] - b[0][0]) + (b[0][3] - b[0][1]) > 6][:6000]
+    near = 9.0
+    boxes.sort(key=lambda entry: entry[0][1])
+    joined = True
+    while joined:
+        joined = False
+        groups: list[tuple[Box, int]] = []
+        for box, parts in boxes:
+            for i, (other, count) in enumerate(groups):
+                if box[0] <= other[2] + near and other[0] <= box[2] + near and box[1] <= other[3] + near and other[1] <= box[3] + near:
+                    merged = (min(box[0], other[0]), min(box[1], other[1]), max(box[2], other[2]), max(box[3], other[3]))
+                    groups[i] = (merged, count + parts)
+                    joined = True
+                    break
+            else:
+                groups.append((box, parts))
+        boxes = groups
+    return boxes
+
+
+def _pictures(page: Any, number: int, data: bytes, lines: list[_Line]) -> tuple[set[int], list[Item]]:
+    """Cut out drawings, photos and tables. Returns the text lines that belong inside them, and the figures."""
+    kept: list[tuple[Box, list[_Line]]] = []
+    for (x0, top, x1, bottom), parts in _clusters(page):
+        if x1 - x0 < 60 or bottom - top < 36 or (x1 - x0) * (bottom - top) < float(page.width) * float(page.height) * 0.01:
+            continue
+        inside = [ln for ln in lines if x0 - 4 <= (ln.x0 + ln.x1) / 2 <= x1 + 4 and top - 3 <= (ln.top + ln.bottom) / 2 <= bottom + 3]
+        # A tinted box behind a paragraph is not a figure. Its lines are long and few shapes make it.
+        prose = sum(len(ln.text) > 48 for ln in inside)
+        if prose >= 2 and prose >= len(inside) * 0.4:
+            continue
+        drawn = any(
+            len(c.get("pts") or ()) > 6 and float(c["width"]) > 60
+            for c in page.curves
+            if x0 - 1 <= float(c["x0"]) <= x1 + 1 and top - 1 <= float(c["top"]) <= bottom + 1
+        )
+        if parts < 3 and not drawn and not inside and not any(_same(image, (x0, top, x1, bottom)) for image in page.images):
+            continue
+        kept.append(((x0, top, x1, bottom), inside))
+    if not kept:
+        return set(), []
+    kept = _beside(kept)
+    usual = statistics.median(ln.size for ln in lines) if lines else 0
+    for (x0, _, x1, bottom), inside in kept:
+        # Small words just under a drawing are its labels.
+        inside += [
+            ln
+            for ln in lines
+            if ln.size < usual * 0.97
+            and 0 <= ln.top - bottom < 18
+            and x0 - 20 <= ln.x0
+            and ln.x1 <= x1 + 20
+            and len(ln.text) < 60
+            and not CAPTION.match(ln.text)
+        ]
+    kept = sorted(kept, key=lambda entry: -(entry[0][2] - entry[0][0]) * (entry[0][3] - entry[0][1]))[:8]
     with PDFIUM:
         document = pdfium.PdfDocument(data)
         try:
             sheet = document[number - 1].render(scale=2).to_pil().convert("RGB")
         finally:
             document.close()
+    used: set[int] = set()
     items = []
-    for x0, top, x1, bottom in boxes[:6]:
-        crop = sheet.crop((int(x0 * 2), int(top * 2), int(x1 * 2), int(bottom * 2)))
-        items.append(Item("figure", number, text=f"{top}", image=_webp(crop)))
-    return items
+    for (x0, top, x1, bottom), inside in sorted(kept, key=lambda entry: entry[0][1]):
+        edges = [(ln.x0, ln.top, ln.x1, ln.bottom) for ln in inside]
+        left, upper = min([x0, *(e[0] for e in edges)]) - 5, min([top, *(e[1] for e in edges)]) - 5
+        right, lower = max([x1, *(e[2] for e in edges)]) + 5, max([bottom, *(e[3] for e in edges)]) + 5
+        crop = sheet.crop((int(max(0, left) * 2), int(max(0, upper) * 2), int(min(right * 2, sheet.width)), int(min(lower * 2, sheet.height))))
+        column = 1 if any(ln.column for ln in lines) and x0 > float(page.width) * 0.42 else 0
+        items.append(Item("figure", number, image=_webp(crop), words=[ln.text for ln in inside], top=top, column=column))
+        used |= {id(ln) for ln in inside}
+    return used, items
+
+
+def _beside(found: list[tuple[Box, list[_Line]]]) -> list[tuple[Box, list[_Line]]]:
+    """Two drawings side by side, like a high note next to a low one, are one figure."""
+    out: list[tuple[Box, list[_Line]]] = []
+    for box, inside in sorted(found, key=lambda entry: entry[0][0]):
+        for i, (other, words) in enumerate(out):
+            shared = min(box[3], other[3]) - max(box[1], other[1])
+            if shared > 0.6 * max(box[3] - box[1], other[3] - other[1]) and box[0] - other[2] < 70:
+                out[i] = ((min(box[0], other[0]), min(box[1], other[1]), max(box[2], other[2]), max(box[3], other[3])), words + inside)
+                break
+        else:
+            out.append((box, inside))
+    return out
+
+
+def _same(image: dict[str, Any], box: Box) -> bool:
+    return abs(float(image["x0"]) - box[0]) < 12 and abs(float(image["top"]) - box[1]) < 12
 
 
 def _webp(image: Image.Image) -> bytes:
@@ -216,7 +304,7 @@ def _build(lines: list[_Line], figures: list[Item], pages: int) -> Chapter:
         if current:
             text = _join([line.text for line in current])
             if re.search(r"[A-Za-z]{2}", text):
-                items.append(Item("para", current[0].page, text))
+                items.append(Item("para", current[0].page, text, top=current[0].top, column=current[0].column))
                 sizes.append(current[0].top)
             current.clear()
 
@@ -229,7 +317,7 @@ def _build(lines: list[_Line], figures: list[Item], pages: int) -> Chapter:
                 items[-1].text += " " + line.text.strip()
             else:
                 close()
-                items.append(Item("heading", line.page, line.text.strip()))
+                items.append(Item("heading", line.page, line.text.strip(), top=line.top, column=line.column))
                 sizes.append(line.size)
             heading = previous = line
             continue
@@ -287,16 +375,19 @@ def _join(parts: list[str]) -> str:
 
 
 def _place_figures(items: list[Item], figures: list[Item]) -> list[Item]:
-    """Give each picture the caption from its page, and put it after the text it follows."""
+    """Give each figure its nearest caption, and put it where it stood on the page."""
     out = list(items)
-    for picture in figures:
-        captions = [i for i in out if i.kind == "para" and i.page == picture.page and CAPTION.match(i.text) and i.text]
-        caption = ""
+    for figure in figures:
+        captions = [i for i in out if i.kind == "para" and i.page == figure.page and CAPTION.match(i.text) and i.text]
         if captions:
-            caption = captions[0].text
-            out.remove(captions[0])
-        after = max((n for n, item in enumerate(out) if item.page <= picture.page), default=-1)
-        out.insert(after + 1, Item("figure", picture.page, caption, picture.image))
+            nearest = min(
+                captions, key=lambda i: (i.column != figure.column, abs(i.top - figure.top) if i.top >= figure.top else (figure.top - i.top) * 2)
+            )
+            figure.text = nearest.text
+            out.remove(nearest)
+        before = (figure.page, figure.column, figure.top)
+        at = next((n for n, item in enumerate(out) if (item.page, item.column, item.top) > before), len(out))
+        out.insert(at, figure)
     return out
 
 

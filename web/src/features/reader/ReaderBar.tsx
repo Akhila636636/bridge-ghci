@@ -124,7 +124,7 @@ export function ReaderBar({ pack, here, onAsk }: { pack: Pack; here: Section; on
         <Link href="/" className="reader-name">
           <span lang="en">{pack.title.en}</span>
         </Link>
-        <nav className="reader-map" aria-label="Sections">
+        <nav className="reader-map" aria-label={words("Sections")}>
           <Braid spans={spans} size={36} />
           <ol>
             {pack.sections.map((s) => (
@@ -141,7 +141,7 @@ export function ReaderBar({ pack, here, onAsk }: { pack: Pack; here: Section; on
         </button>
       </header>
 
-      <div className="dock" role="toolbar" aria-label="Reading tools">
+      <section className="dock" aria-label={words("Reading tools")}>
         <LevelSlider pack={pack} />
         <button type="button" className="ask" onClick={onAsk}>
           <Icon name="mic" size={26} />
@@ -157,7 +157,7 @@ export function ReaderBar({ pack, here, onAsk }: { pack: Pack; here: Section; on
             {words(SUPPORT_NAMES[support])}
           </span>
         </button>
-      </div>
+      </section>
 
       <Sheet open={sheet === "support"} onClose={() => setSheet(null)} title={words("Telugu support")}>
         <div className="stack">

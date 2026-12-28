@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { decide, step, type Outcome } from "../../engine/fading";
 import type { Lang, Pack, Question, Section, Support } from "../../lib/pack";
-import { updateChapter, useProgress } from "../../lib/store";
+import { updateChapter, useProgress, useStore } from "../../lib/store";
 import { supportFor } from "../../lib/support";
-import { useWords } from "../../lib/words";
+import { useWords, type Phrase } from "../../lib/words";
 import { Icon } from "../../ui/icons";
 import { ReadAloud } from "../../ui/ReadAloud";
 import { shuffled } from "./shuffle";
@@ -68,12 +68,10 @@ export function Check({ pack, section, next, onNext, onRevisit }: { pack: Pack; 
 
   if (at === null) {
     return (
-      <section className="check intro" aria-label={words("Check yourself")}>
+      <section className="check intro" aria-label={`${words("Check yourself")}, ${section.title.en}`}>
         <div className="check-inner">
           <h3>{words("Check yourself")}</h3>
-          <p>
-            {total} questions in English. If one is hard to read, you get it again <span lang="te">తెలుగులో</span>.
-          </p>
+          <p>{words("{n} questions in English. If one is hard to read, you get it again in Telugu.", { n: total })}</p>
           <button type="button" className="button" onClick={() => setAt(0)}>
             {words("Start the check")}
           </button>
@@ -83,13 +81,14 @@ export function Check({ pack, section, next, onNext, onRevisit }: { pack: Pack; 
   }
 
   const question = section.questions[at]!;
-  return <Ask key={question.id} question={question} number={at + 1} total={total} last={at === total - 1} onDone={(outcome) => record(question, outcome)} />;
+  return <Ask key={question.id} clip={pack.audio[question.id]} question={question} number={at + 1} total={total} last={at === total - 1} onDone={(outcome) => record(question, outcome)} />;
 }
 
 type Stage = { lang: Lang; picked: number | null };
 
-function Ask({ question, number, total, last, onDone }: { question: Question; number: number; total: number; last: boolean; onDone: (outcome: Outcome) => void }) {
+function Ask({ clip, question, number, total, last, onDone }: { clip: string | undefined; question: Question; number: number; total: number; last: boolean; onDone: (outcome: Outcome) => void }) {
   const words = useWords();
+  const ui = useStore((s) => s.ui);
   const [stage, setStage] = useState<Stage>({ lang: "en", picked: null });
   const heading = useRef<HTMLHeadingElement>(null);
   const { lang, picked } = stage;
@@ -107,13 +106,13 @@ function Ask({ question, number, total, last, onDone }: { question: Question; nu
   return (
     <section className={`check ask-${lang}`} aria-label={`${number} / ${total}`}>
       <div className="check-inner" lang={lang}>
-        <p className="check-count" lang="en">
-          {number} of {total}
+        <p className="check-count" lang={ui}>
+          {words("{n} of {total}", { n: number, total })}
           {lang === "te" && <span> · {words("The same question in Telugu")}</span>}
         </p>
         <h3 ref={heading} tabIndex={-1} className="check-stem">
           {text.stem}
-          <ReadAloud lang={lang} prefix={`q:${question.id}:${lang}`} items={() => [{ key: `q:${question.id}:${lang}`, lang, text: `${text.stem} ${order.map((i) => text.options[i]).join(". ")}` }]} />
+          <ReadAloud lang={lang} prefix={`q:${question.id}:${lang}`} items={() => [{ key: `q:${question.id}:${lang}`, lang, text: `${text.stem} ${order.map((i) => text.options[i]).join(". ")}`, clip }]} />
         </h3>
         <ul className="options">
           {order.map((option) => {
@@ -133,7 +132,7 @@ function Ask({ question, number, total, last, onDone }: { question: Question; nu
           {retry && (
             <>
               <p>
-                <b>{words("Not this one")}.</b> Was it the English, or the idea? Try it once more.
+                <b>{words("Not this one")}.</b> {words("Was it the English, or the idea? Try it once more.")}
               </p>
               <button type="button" className="button" lang="te" onClick={() => setStage({ lang: "te", picked: null })}>
                 తెలుగులో చూడు
@@ -146,8 +145,8 @@ function Ask({ question, number, total, last, onDone }: { question: Question; nu
                 <b>{right ? words("Right") : words("Not this one")}.</b> {text.why}
               </p>
               {lang === "te" && right && (
-                <p lang="en">
-                  You knew the science. In English it reads: <q>{question.en.options[0]}</q>.
+                <p lang={ui}>
+                  {words("You knew the science. In English it reads:")} <q lang="en">{question.en.options[0]}</q>.
                 </p>
               )}
               <button type="button" className="button" onClick={() => onDone(outcome)}>
@@ -164,7 +163,6 @@ function Ask({ question, number, total, last, onDone }: { question: Question; nu
 function Result({ pack, section, next, outcomes, onNext, onAgain, onRevisit }: { pack: Pack; section: Section; next: Section | undefined; outcomes: Record<string, Outcome>; onNext: () => void; onAgain: () => void; onRevisit: (para: string) => void }) {
   const words = useWords();
   const progress = useProgress(pack.id);
-  const heading = useRef<HTMLHeadingElement>(null);
   const list = section.questions.map((q) => ({ question: q, outcome: outcomes[q.id] ?? "concept" }));
   const count = (kind: Outcome) => list.filter((l) => l.outcome === kind).length;
   const before = progress.support[section.id] ?? 3;
@@ -172,24 +170,24 @@ function Result({ pack, section, next, outcomes, onNext, onAgain, onRevisit }: {
   const gaps = list.filter((l) => l.outcome === "concept").map((l) => l.question);
 
   return (
-    <section className="check result" aria-label="What changed">
+    <section className="check result" aria-label={`${words("What changed")}, ${section.title.en}`}>
       <div className="check-inner">
-        <h3 ref={heading}>{headline(before, after, Boolean(next))}</h3>
+        <h3>{words(headline(before, after, Boolean(next)))}</h3>
         <Steps before={before} after={after} />
         <ul className="tally">
           <li>
-            <b>{count("english")}</b> right in English
+            <b>{count("english")}</b> {words("right in English")}
           </li>
           <li>
-            <b>{count("language")}</b> right in Telugu, so the English was the hard part
+            <b>{count("language")}</b> {words("right in Telugu, so the English was the hard part")}
           </li>
           <li>
-            <b>{count("concept")}</b> to look at again
+            <b>{count("concept")}</b> {words("to look at again")}
           </li>
         </ul>
         {gaps.length > 0 && (
           <p>
-            Read again:{" "}
+            {words("Read again:")}{" "}
             {gaps.map((q, i) => (
               <span key={q.id}>
                 {i > 0 && ", "}
@@ -205,7 +203,7 @@ function Result({ pack, section, next, outcomes, onNext, onAgain, onRevisit }: {
             {next ? words("Go to the next section") : words("See how you did")}
           </button>
           <button type="button" className="button quiet" onClick={onAgain}>
-            Try the questions again
+            {words("Try the questions again")}
           </button>
         </div>
       </div>
@@ -213,7 +211,7 @@ function Result({ pack, section, next, outcomes, onNext, onAgain, onRevisit }: {
   );
 }
 
-function headline(before: Support, after: Support, more: boolean): string {
+function headline(before: Support, after: Support, more: boolean): Phrase {
   if (!more) return "You have reached the end of the chapter.";
   if (after < before) return after === 0 ? "The next section is all English. Telugu waits until you ask." : "Telugu takes one step back in the next section.";
   if (after > before) return "Telugu comes one step closer in the next section.";

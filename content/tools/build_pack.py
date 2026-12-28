@@ -66,7 +66,10 @@ def speak(text: str, target: Path) -> None:
 def spoken_clips(pack: dict) -> dict[str, str]:
     glossary = pack["glossary"]
     clips: dict[str, str] = {}
-    for section in pack["sections"]:
+    for number, section in enumerate(pack["sections"], 1):
+        clips[section["id"]] = f"భాగం {number}. {section['title']['te']}"
+        for question in section["questions"]:
+            clips[question["id"]] = question["te"]["stem"]
         for block in section["blocks"]:
             if block["kind"] == "figure":
                 clips[block["id"]] = block["description"]["te"]

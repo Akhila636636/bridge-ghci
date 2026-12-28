@@ -907,12 +907,12 @@
   border: 2px solid var(--turmeric-line);
 }
 
-.term-telugu dt {
+.term-telugu .term-name {
   font-weight: 700;
   font-size: 1.375rem;
 }
 
-.term-telugu dt span {
+.term-telugu .term-name span {
   font-weight: 400;
   font-size: 1rem;
 }

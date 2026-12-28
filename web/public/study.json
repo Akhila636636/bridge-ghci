@@ -1,0 +1,165 @@
+{
+ "title": "Sound reading test",
+ "chapter": "sound",
+ "sections": [
+  "what-is-sound",
+  "echoes-and-sonar"
+ ],
+ "minutes": 15,
+ "seats": 20,
+ "seed": 27,
+ "questions": [
+  {
+   "id": "t1",
+   "checks": "p1",
+   "kind": "fact",
+   "stem": "A drum is beaten. What reaches your ear first?",
+   "options": [
+    "A disturbance travelling through the air",
+    "Pieces of the drum's skin",
+    "The air that was touching the drum",
+    "Heat from the drum"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "t2",
+   "checks": "p3",
+   "kind": "fact",
+   "stem": "What is a rarefaction?",
+   "options": [
+    "A place where air particles are pushed together",
+    "A tool that makes one clear note",
+    "A place where air particles are further apart",
+    "A sound that comes back from a wall"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "t3",
+   "checks": "p3",
+   "kind": "reason",
+   "stem": "Why does a tuning fork go silent when you hold it tightly?",
+   "options": [
+    "Your hand turns the sound into an echo",
+    "Your hand soaks up the air around it",
+    "Your hand makes the metal cold",
+    "Your hand stops its vibrations, so it no longer pushes the air"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "t4",
+   "checks": "p2",
+   "kind": "reason",
+   "stem": "Why can we call sound a pressure wave?",
+   "options": [
+    "The air pressure keeps rising and falling as the sound passes",
+    "The ear must press against the air to hear",
+    "Sound is heavy and presses down on the ground",
+    "Sound can only travel under high pressure"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "t5",
+   "checks": "p3",
+   "kind": "use",
+   "stem": "A bell rings on a stage. What do the air particles near the back wall do?",
+   "options": [
+    "They move in circles around the hall",
+    "They stay completely still",
+    "They move a little back and forth where they are",
+    "They were once near the bell and have travelled to the wall"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "t6",
+   "checks": "p7",
+   "kind": "use",
+   "stem": "Where are you most likely to hear a clear echo?",
+   "options": [
+    "In a small room full of cushions",
+    "In a thick forest",
+    "In a large empty hall with bare walls",
+    "In a crowded market"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "t7",
+   "checks": "p8",
+   "kind": "fact",
+   "stem": "What two things must be known to find the depth of the sea with sonar?",
+   "options": [
+    "The loudness of the sound and the colour of the water",
+    "The speed of sound in water and the time the sound took",
+    "The weight of the ship and the temperature",
+    "The size of the ship and the height of the waves"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "t8",
+   "checks": "p9",
+   "kind": "use",
+   "stem": "Sound travels at 1 500 m per second in the sea. The echo returns after 2 seconds. How deep is the sea?",
+   "options": [
+    "750 m",
+    "1 500 m",
+    "3 000 m",
+    "6 000 m"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "t9",
+   "checks": "p9",
+   "kind": "reason",
+   "stem": "Why is the measured time divided by two in a sonar calculation?",
+   "options": [
+    "Sound is half as fast in water",
+    "The sound travels down and then back up",
+    "The ship has two engines",
+    "Two sounds are sent each time"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "t10",
+   "checks": "p10",
+   "kind": "use",
+   "stem": "A bat flies in a completely dark cave without hitting the walls. How?",
+   "options": [
+    "It can see in the dark as well as in the day",
+    "It sends out sounds and listens to how they come back",
+    "It remembers every wall from birth",
+    "It feels the walls with its wings first"
+   ],
+   "answer": 1
+  }
+ ],
+ "groups": [
+  "english",
+  "english",
+  "bridge",
+  "bridge",
+  "bridge",
+  "bridge",
+  "english",
+  "english",
+  "english",
+  "bridge",
+  "english",
+  "bridge",
+  "english",
+  "bridge",
+  "english",
+  "bridge",
+  "english",
+  "bridge",
+  "english",
+  "bridge"
+ ]
+}

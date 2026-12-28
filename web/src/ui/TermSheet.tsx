@@ -17,13 +17,13 @@ export function TermSheet({ pack, id, onClose }: { pack: Pack; id: string | null
             </p>
             <ReadAloud lang="en" prefix="term:en" items={() => [{ key: "term:en", lang: "en", text: term.en.replace(/ \(.*\)$/, "") }]} />
           </div>
-          <dl className="term-telugu" lang="te">
-            <dt>
+          <div className="term-telugu" lang="te">
+            <p className="term-name">
               {term.te} <span lang="te-Latn">{term.roman}</span>
-            </dt>
-            <dd>{term.meaning_te}</dd>
+            </p>
+            <p>{term.meaning_te}</p>
             <ReadAloud lang="te" prefix="term:te" items={() => [{ key: "term:te", lang: "te", text: `${term.te}. ${term.meaning_te}`, clip }]} />
-          </dl>
+          </div>
           <p lang="en" className="term-english">
             <Icon name="text" size={20} /> {term.meaning_en}
           </p>

@@ -8,7 +8,7 @@ import logging
 import secrets
 import time
 from collections import defaultdict, deque
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -21,11 +21,13 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import MutableHeaders
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import basic, extract, glossary, review, write
 from .config import Settings
 from .model import Model, ModelError
-from .schemas import Both, Doubt, Pack, Summary, TextBlock
+from .schemas import Both, Doubt, Pack, Summary, Term, TextBlock
 from .store import Store
 
 log = logging.getLogger("bridge")
@@ -39,6 +41,26 @@ HEADERS = {
     "Referrer-Policy": "same-origin",
     "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",
 }
+
+
+class SafeHeaders:
+    """Adds the security headers to every answer. Plain ASGI, so a reader who leaves early costs nothing."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["path"].startswith("/api/docs"):
+            return await self.app(scope, receive, send)
+
+        async def with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                for name, value in HEADERS.items():
+                    headers.setdefault(name, value)
+            await send(message)
+
+        await self.app(scope, receive, with_headers)
 
 
 class Limiter:
@@ -92,7 +114,8 @@ def create_app(settings: Settings | None = None, model: Model | None = None) -> 
     words = glossary.load(settings.glossary)
     limiter = Limiter()
     jobs = ThreadPoolExecutor(max_workers=1, thread_name_prefix="writer")
-    _load_samples(store, settings.packs)
+    # A checked chapter teaches Bridge its words, so the next chapter on the same topic already knows them.
+    words = {**words, **_load_samples(store, settings.packs)}
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -102,13 +125,7 @@ def create_app(settings: Settings | None = None, model: Model | None = None) -> 
     app = FastAPI(title="Bridge", version="1.0.0", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
     app.add_middleware(GZipMiddleware, minimum_size=1000)
 
-    @app.middleware("http")
-    async def headers(request: Request, call_next: Callable[[Request], Any]) -> Response:
-        response: Response = await call_next(request)
-        if not request.url.path.startswith("/api/docs"):
-            for name, value in HEADERS.items():
-                response.headers.setdefault(name, value)
-        return response
+    app.add_middleware(SafeHeaders)
 
     @app.exception_handler(RequestValidationError)
     async def bad_request(_: Request, __: RequestValidationError) -> JSONResponse:
@@ -341,16 +358,19 @@ def _keep_teacher_changes(current: Pack, latest: Pack) -> None:
     current.doubts += [d for d in latest.doubts if d.by == "teacher" and d.id not in have]
 
 
-def _load_samples(store: Store, folder: Path) -> None:
-    """Put the prepared chapters in the library, without undoing a teacher's corrections."""
+def _load_samples(store: Store, folder: Path) -> dict[str, Term]:
+    """Put the prepared chapters in the library, without undoing a teacher's corrections. Returns their words."""
+    words: dict[str, Term] = {}
     for file in sorted(folder.glob("*.json")):
         try:
             pack = Pack.model_validate_json(file.read_text("utf-8"))
         except (OSError, ValidationError):
             log.exception("Skipped %s", file.name)
             continue
+        words |= pack.glossary
         if not store.was_edited(pack.id):
             store.save(pack)
+    return words
 
 
 def _serve_web(app: FastAPI, web: Path) -> None:

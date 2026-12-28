@@ -11,6 +11,7 @@ const Foundation = lazy(() => import("./features/foundation/Foundation"));
 const Custom = lazy(() => import("./features/foundation/Custom"));
 const Add = lazy(() => import("./features/add/Add"));
 const Teacher = lazy(() => import("./features/teacher/Teacher"));
+const Modes = lazy(() => import("./features/modes/Modes"));
 const Study = lazy(() => import("./features/study/Study"));
 
 export function App() {
@@ -28,6 +29,9 @@ export function App() {
           </Route>
           <Route path="/read/:id">{({ id }) => <Reader key={id} id={id} />}</Route>
           <Route path="/access/:id">{({ id }) => <Access key={id} id={id} />}</Route>
+          <Route path="/modes">
+            <Modes />
+          </Route>
           <Route path="/foundation">
             <Foundation />
           </Route>
@@ -51,13 +55,16 @@ export function App() {
 }
 
 function useDisplaySettings() {
-  const { textSize, contrast, spacing } = useStore((s) => s);
+  const { textSize, contrast, spacing, ui } = useStore((s) => s);
+  const [path] = useLocation();
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty("--size", String(textSize));
     root.dataset.contrast = contrast ? "high" : "normal";
     root.dataset.spacing = spacing ? "wide" : "normal";
-  }, [textSize, contrast, spacing]);
+    // Only the student's reading page is fully in Telugu.
+    root.lang = ui === "te" && path.includes("/read/") ? "te" : "en";
+  }, [textSize, contrast, spacing, ui, path]);
 }
 
 function TopOnNavigate() {

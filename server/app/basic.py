@@ -41,7 +41,7 @@ def build(chapter: Chapter, chapter_id: str, known: dict[str, Term], name: str) 
                         id=f"f{figure}",
                         page=item.page,
                         title=Both(en=_figure_title(item.text, figure)),
-                        caption=Both(en=item.text),
+                        caption=Both(en=_figure_words(item)),
                         image="data:image/webp;base64," + base64.b64encode(item.image or b"").decode() if item.image else None,
                     )
                 )
@@ -80,6 +80,12 @@ def build(chapter: Chapter, chapter_id: str, known: dict[str, Term], name: str) 
         for key, term in glossary.items()
     ]
     return pack
+
+
+def _figure_words(item: Item) -> str:
+    """The caption, and the words printed in the picture, so a screen reader has them too."""
+    inside = "; ".join(item.words)
+    return f"{item.text} In the picture: {inside}.".strip() if 0 < len(inside) < 600 else item.text
 
 
 def _group(items: list[Item], title: str) -> list[tuple[str, list[Item]]]:

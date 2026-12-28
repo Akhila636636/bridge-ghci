@@ -1,0 +1,279 @@
+.desk-chapters {
+  margin-top: 28px;
+  border-top: 2px solid var(--ink);
+}
+
+.desk-chapters a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.desk-chapters a:hover > :first-child {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+.tag.done {
+  background: var(--leaf-soft);
+  color: var(--leaf);
+}
+
+.inbox {
+  margin-top: 64px;
+}
+
+.inbox h2 {
+  font-size: 1.75rem;
+  margin-bottom: 14px;
+}
+
+.open-doubt {
+  display: grid;
+  gap: 14px;
+  padding-block: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.open-doubt .asked {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.pin {
+  max-width: 320px;
+}
+
+.review-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px clamp(8px, 2vw, 28px);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.review-bar h1 {
+  font-size: 1.25rem;
+  translate: 0 0.1em;
+}
+
+.review-count {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.review-main {
+  width: min(100% - 2 * clamp(16px, 3vw, 48px), 1240px);
+  margin: 28px auto 96px;
+  display: grid;
+  gap: 28px;
+}
+
+.review-sections {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px;
+  margin: -4px;
+}
+
+.review-sections button {
+  display: grid;
+  flex: none;
+  text-align: start;
+  max-width: 230px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--wash);
+  font-weight: 600;
+}
+
+.review-sections [aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.review-sections [aria-current] .soft {
+  color: inherit;
+}
+
+.drafting,
+.review-end {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 24px;
+  border-radius: 14px;
+  background: var(--wash);
+}
+
+.drafting p,
+.review-end p {
+  max-width: 64ch;
+}
+
+.review-list {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.review-list h2 {
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+}
+
+.review-list > h3 {
+  font-size: 1.375rem;
+  margin-top: 20px;
+}
+
+.drafting h2 {
+  font-size: 1.375rem;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  border: 2px solid var(--rule);
+  border-radius: 14px;
+  overflow: clip;
+}
+
+.item.approved {
+  border-color: var(--leaf);
+}
+
+.item-source,
+.item-draft {
+  padding: 20px clamp(16px, 2vw, 28px);
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.item-source p:not(.small) {
+  font: 400 1.0625rem/1.65 var(--serif);
+}
+
+.item-source img {
+  border-radius: 8px;
+}
+
+.item-draft {
+  background: var(--turmeric-soft);
+}
+
+[data-contrast="high"] .item-draft {
+  background: var(--paper);
+  border-left: 2px solid var(--turmeric-line);
+}
+
+.item-field {
+  display: grid;
+  gap: 2px;
+}
+
+.item-field label {
+  font-size: 0.875rem;
+}
+
+.item-field textarea {
+  min-height: 0;
+  resize: vertical;
+  field-sizing: content;
+  border-width: 1px;
+}
+
+.item-line {
+  display: grid;
+  gap: 8px;
+}
+
+.item-line + .item-line {
+  padding-top: 12px;
+  border-top: 1px solid var(--turmeric-line);
+}
+
+.item-line legend {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.item-draft .soft {
+  color: var(--on-turmeric-soft);
+}
+
+[data-contrast="high"] .item-draft .soft {
+  color: var(--ink-soft);
+}
+
+.item-notes {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-left: 5px solid var(--kumkum);
+  background: var(--paper);
+  font-weight: 600;
+}
+
+.item-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font-weight: 700;
+  color: var(--leaf);
+}
+
+.item-options {
+  display: grid;
+  gap: 4px;
+}
+
+.item-options .right {
+  font-weight: 600;
+}
+
+.item details summary,
+.review-words summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 10px;
+}
+
+.item details .item-field {
+  margin-top: 8px;
+}
+
+.review-words {
+  margin-top: 24px;
+}
+
+.review-words .item {
+  margin-top: 12px;
+}
+
+@media (max-width: 760px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review-count {
+    margin-left: 0;
+  }
+  .review-bar .button {
+    margin-left: auto;
+  }
+}

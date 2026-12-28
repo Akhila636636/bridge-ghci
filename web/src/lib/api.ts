@@ -95,7 +95,8 @@ export const api = {
   add(file: File) {
     const form = new FormData();
     form.append("file", file);
-    return call<{ chapter: string; job: Job | null; already: boolean }>("/chapters", { method: "POST", body: form }, 60_000);
+    // Reading a photo of a page takes the longest, up to a minute on a small server.
+    return call<{ chapter: string; job: Job | null; already: boolean }>("/chapters", { method: "POST", body: form }, 180_000);
   },
   job: (id: string) => call<Job>(`/jobs/${id}`),
 
@@ -106,7 +107,9 @@ export const api = {
     chapters: () => call<ChapterSummary[]>("/teacher/chapters"),
     chapter: (id: string) => call<Pack>(`/teacher/chapters/${id}`),
     doubts: () => call<OpenDoubt[]>("/teacher/doubts"),
-    edit: (id: string, target: string, change: unknown) => send<Pack>("PATCH", `/teacher/chapters/${id}/items/${target}`, change),
+    /** A teacher's own words count as checked. A machine translation saved here does not. */
+    edit: (id: string, target: string, change: unknown, approve = true) => send<Pack>("PATCH", `/teacher/chapters/${id}/items/${target}`, { change, approve }),
+    write: (id: string) => send<Job>("POST", `/teacher/chapters/${id}/write`),
     approve: (id: string, targets: string[]) => send<Pack>("POST", `/teacher/chapters/${id}/approve`, { targets }),
     publish: (id: string, published: boolean) => send<Pack>("POST", `/teacher/chapters/${id}/publish`, { published }),
     remove: (id: string) => send<{ removed: boolean }>("DELETE", `/teacher/chapters/${id}`),

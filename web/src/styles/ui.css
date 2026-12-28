@@ -6,6 +6,11 @@
   font-size: 1.25rem;
 }
 
+/* Anek leaves room below for Telugu, so the name needs a nudge to sit on the braid's middle. */
+.logo-name {
+  translate: 0 0.12em;
+}
+
 .logo svg {
   flex: none;
 }

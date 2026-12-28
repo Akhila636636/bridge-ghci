@@ -91,21 +91,22 @@ export function stop() {
   if (playing.key !== null || playing.problem) set(SILENT);
 }
 
-/** Read a list in order. Starting something new stops what was playing. */
-export async function speak(items: Utterance[]) {
+/** Read a list in order. Starting something new stops what was playing. Answers whether all of it was read. */
+export async function speak(items: Utterance[]): Promise<boolean> {
   stop();
   const mine = ++run;
   for (const item of items) {
-    if (run !== mine) return;
+    if (run !== mine) return false;
     set({ key: item.key, paused: false, problem: null });
     const result = await speakOne(item);
-    if (run !== mine) return;
+    if (run !== mine) return false;
     if (result !== "done") {
       set({ key: null, paused: false, problem: result === "missing" ? "no-telugu-voice" : "failed" });
-      return;
+      return false;
     }
   }
   if (run === mine) set(SILENT);
+  return true;
 }
 
 export function togglePause() {

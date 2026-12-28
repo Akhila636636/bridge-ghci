@@ -24,7 +24,8 @@ export const Paragraph = memo(function Paragraph({ pack, block, level, support, 
   const { open } = useTerms();
 
   const english = englishLines(block, level);
-  const paired = level !== "original" && english.length === block.lines.length;
+  // The book's own sentences pair with the Telugu only when the Telugu was made from them one by one.
+  const paired = (level !== "original" || !block.lines.some((l) => l.standard)) && english.length === block.lines.length;
   const telugu = hasTelugu(block);
   const full = telugu && (support === 3 || peek);
   const spokenEn = spokenLine(playing.key, block.id, "en");

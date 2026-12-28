@@ -43,7 +43,7 @@ export function Logo() {
   return (
     <span className="logo">
       <Braid size={22} spans={[{ support: 3 }, { support: 2 }, { support: 1 }]} />
-      Bridge
+      <span className="logo-name">Bridge</span>
     </span>
   );
 }

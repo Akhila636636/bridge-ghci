@@ -4,6 +4,7 @@ import { independence } from "../../engine/fading";
 import { isText, levelsIn, type Pack, type Section } from "../../lib/pack";
 import { stop, usePlaying } from "../../lib/speech";
 import { useProgress, useStore, type ChapterProgress } from "../../lib/store";
+import { useWords } from "../../lib/words";
 import { supportFor } from "../../lib/support";
 import { Braid } from "../../ui/Braid";
 import { TermProvider } from "../../ui/Marked";
@@ -30,6 +31,12 @@ const jump = (id: string, focus = true) => {
   if (focus) target?.focus({ preventScroll: true });
 };
 
+/** Keep the voice clips for offline use, unless the student is saving data. */
+function keepClips(pack: Pack) {
+  const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (!saving) void navigator.serviceWorker?.ready.then((r) => r.active?.postMessage({ keep: Object.values(pack.audio) }));
+}
+
 export function Chapter({ pack }: { pack: Pack }) {
   const progress = useProgress(pack.id);
   const chosen = useStore((s) => s.level);
@@ -40,10 +47,12 @@ export function Chapter({ pack }: { pack: Pack }) {
   const [found, setFound] = useState<string | null>(null);
   const here = useSectionInView(pack);
   const playing = usePlaying();
+  const words = useWords();
   const from = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     document.title = `${pack.title.en} · Bridge`;
+    keepClips(pack);
     return stop;
   }, [pack]);
 
@@ -86,7 +95,9 @@ export function Chapter({ pack }: { pack: Pack }) {
                       <h2 id={`${section.id}-title`} lang="en">
                         {section.title.en}
                       </h2>
-                      <p className="tag">Page {section.page}</p>
+                      <p className="tag">
+                        {words("Page")} {section.page}
+                      </p>
                     </div>
                     <div className="bank te" lang="te">
                       {support > 0 && section.title.te && <p className="title-te">{section.title.te}</p>}
@@ -108,7 +119,7 @@ export function Chapter({ pack }: { pack: Pack }) {
         </main>
         {playing.problem && (
           <p className="toast" role="alert">
-            {playing.problem === "no-telugu-voice" ? "This device has no Telugu voice. Microsoft Edge and most Android phones do." : "The sound could not be played."}
+            {words(playing.problem === "no-telugu-voice" ? "This device has no Telugu voice. Microsoft Edge and most Android phones do." : "The sound could not be played.")}
           </p>
         )}
         <TermSheet
@@ -126,6 +137,7 @@ export function Chapter({ pack }: { pack: Pack }) {
 }
 
 function ChapterHead({ pack }: { pack: Pack }) {
+  const words = useWords();
   const progress = useProgress(pack.id);
   return (
     <div className="banks chapter-head" data-support={3}>
@@ -144,7 +156,7 @@ function ChapterHead({ pack }: { pack: Pack }) {
       <div className="block chapter-notes">
         <div className="bank en">
           {pack.held_back ? (
-            <p className="notice">You are reading the book's own words. The Telugu and the questions appear after a teacher has checked them.</p>
+            <p className="notice">{words("You are reading the book's own words. The Telugu and the questions appear after a teacher has checked them.")}</p>
           ) : (
             <Reviewed pack={pack} />
           )}
@@ -165,37 +177,36 @@ function ChapterHead({ pack }: { pack: Pack }) {
 }
 
 function Reviewed({ pack }: { pack: Pack }) {
-  if (pack.review.state === "approved") return <p className="soft small">Telugu, questions and answers checked by a teacher.</p>;
-  return (
-    <p className="soft small">
-      {pack.origin === "sample" ? "Sample chapter. " : ""}The simpler English, the Telugu and the questions were written with AI. A Telugu teacher has not checked them yet.
-    </p>
-  );
+  const words = useWords();
+  if (pack.origin === "basic") return null;
+  if (pack.review.state === "approved") return <p className="soft small">{words("Telugu, questions and answers checked by a teacher.")}</p>;
+  return <p className="soft small">{words("The simpler English, the Telugu and the questions were written with AI. A Telugu teacher has not checked them yet.")}</p>;
 }
 
 function Summary({ pack, progress }: { pack: Pack; progress: ChapterProgress }) {
+  const words = useWords();
   const all = Object.values(progress.outcomes).flatMap((o) => Object.values(o));
   const share = Math.round(independence(all) * 100);
   const spans = pack.sections.map((s) => ({ support: supportFor(pack, progress, s.id), done: Boolean(progress.outcomes[s.id]) }));
   return (
     <section id="summary" className="summary" tabIndex={-1} aria-labelledby="summary-title">
       <div className="narrow stack" style={{ "--gap": "24px" } as React.CSSProperties}>
-        <h2 id="summary-title">{all.length ? "Your crossing so far" : "This is where your crossing will show"}</h2>
+        <h2 id="summary-title">{words(all.length ? "Your crossing so far" : "This is where your crossing will show")}</h2>
         <Braid spans={spans} size={72} className="summary-braid" />
         {all.length > 0 ? (
           <p className="summary-share">
-            <b>{share}%</b> of your answers were right in English, without Telugu.
+            <b>{share}%</b> {words("of your answers were right in English, without Telugu.")}
           </p>
         ) : (
-          <p>Answer the questions after each section. The Telugu line gets thinner as you need it less.</p>
+          <p>{words("Answer the questions after each section. The Telugu line gets thinner as you need it less.")}</p>
         )}
         {progress.words.length > 0 && (
           <div className="stack">
-            <h3>Words to practise</h3>
+            <h3>{words("Words to practise")}</h3>
             <Practice pack={pack} ids={progress.words} />
           </div>
         )}
-        <p className="soft small credits">
+        <p className="soft small credits" lang="en">
           Adapted from{" "}
           {pack.source.url ? (
             <a href={pack.source.url} rel="noreferrer">
@@ -216,7 +227,7 @@ function Summary({ pack, progress }: { pack: Pack; progress: ChapterProgress }) 
           . {pack.source.changes}
         </p>
         <Link href="/" className="button quiet">
-          All chapters
+          {words("All chapters")}
         </Link>
       </div>
     </section>

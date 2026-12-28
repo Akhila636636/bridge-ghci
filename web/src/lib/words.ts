@@ -1,6 +1,10 @@
 import { useStore } from "./store";
 
-/** Interface text in both languages. Keys read as the English, so the code stays readable. */
+/**
+ * Text on the student's pages in both languages. Keys read as the English, so
+ * the code stays readable. `{n}` is filled in where the phrase is used. The
+ * Telugu was drafted with AI and is part of the list a teacher should check.
+ */
 const TELUGU = {
   "Read aloud": "చదివి వినిపించు",
   Stop: "ఆపు",
@@ -44,11 +48,56 @@ const TELUGU = {
   "High contrast": "స్పష్టమైన రంగులు",
   "Wider spacing": "ఎక్కువ ఖాళీ",
   "Interface in Telugu": "తెలుగు ఇంటర్‌ఫేస్",
+  Sections: "భాగాలు",
+  "Reading tools": "చదివే సాధనాలు",
+  "All chapters": "అన్ని పాఠాలు",
+  "You are reading the book's own words. The Telugu and the questions appear after a teacher has checked them.": "మీరు పుస్తకంలోని మాటలనే చదువుతున్నారు. టీచర్ సరిచూసిన తర్వాత తెలుగు, ప్రశ్నలు కనిపిస్తాయి.",
+  "Telugu, questions and answers checked by a teacher.": "తెలుగు, ప్రశ్నలు, జవాబులను టీచర్ సరిచూశారు.",
+  "The simpler English, the Telugu and the questions were written with AI. A Telugu teacher has not checked them yet.": "సులభమైన English, తెలుగు, ప్రశ్నలు AI తో రాసినవి. తెలుగు టీచర్ ఇంకా సరిచూడలేదు.",
+  "This device has no Telugu voice. Microsoft Edge and most Android phones do.": "ఈ పరికరంలో తెలుగు గొంతు లేదు. Microsoft Edge లో, చాలా Android ఫోన్లలో ఉంటుంది.",
+  "The sound could not be played.": "ధ్వని ప్లే కాలేదు.",
+  "Your crossing so far": "ఇప్పటివరకు మీ ప్రయాణం",
+  "This is where your crossing will show": "మీ ప్రయాణం ఇక్కడ కనిపిస్తుంది",
+  "of your answers were right in English, without Telugu.": "జవాబులు తెలుగు లేకుండా, English లోనే సరిగ్గా చెప్పారు.",
+  "Answer the questions after each section. The Telugu line gets thinner as you need it less.": "ప్రతి భాగం తర్వాత ప్రశ్నలకు జవాబు చెప్పండి. తెలుగు అవసరం తగ్గే కొద్దీ తెలుగు గీత సన్నబడుతుంది.",
+  "Describe this figure": "ఈ బొమ్మను వివరించు",
+  "Hide the description": "వివరణ దాచు",
+  "{n} questions in English. If one is hard to read, you get it again in Telugu.": "{n} ప్రశ్నలు English లో. చదవడం కష్టమైతే, అదే ప్రశ్న తెలుగులో వస్తుంది.",
+  "{n} of {total}": "{total} లో {n}",
+  "Was it the English, or the idea? Try it once more.": "English అర్థం కాలేదా, విషయమా? మళ్లీ ప్రయత్నించండి.",
+  "You knew the science. In English it reads:": "మీకు విషయం తెలుసు. English లో ఇలా ఉంటుంది:",
+  "right in English": "English లో సరైనవి",
+  "right in Telugu, so the English was the hard part": "తెలుగులో సరైనవి. అంటే కష్టమైంది English",
+  "to look at again": "మళ్లీ చదవాల్సినవి",
+  "Read again:": "మళ్లీ చదవండి:",
+  "Try the questions again": "ప్రశ్నలు మళ్లీ ప్రయత్నించు",
+  "What changed": "ఏం మారింది",
+  "In this section": "ఈ భాగంలో",
+  "Language you will speak": "మీరు మాట్లాడే భాష",
+  "Your browser turns speech into text using its own online service. Bridge does not keep the recording.": "మీ browser తన online service తో మాటలను అక్షరాలుగా మారుస్తుంది. Bridge రికార్డింగ్ దాచుకోదు.",
+  "This part of the chapter talks about it.": "పాఠంలోని ఈ భాగం దీని గురించి చెబుతుంది.",
+  "This is not in the chapter.": "ఇది ఈ పాఠంలో లేదు.",
+  "Bridge only answers from the pages in front of you, so it will not guess.": "Bridge మీ ముందున్న పేజీల నుంచే జవాబిస్తుంది. ఊహించి చెప్పదు.",
+  "Your teacher will see this doubt. Your name is not sent.": "మీ టీచర్ ఈ డౌట్ చూస్తారు. మీ పేరు పంపలేదు.",
+  "Send it to the teacher": "టీచర్‌కి పంపు",
+  "It could not be sent from here. Write it down and ask in class.": "ఇక్కడి నుంచి పంపలేకపోయాం. రాసుకుని క్లాసులో అడగండి.",
+  "Ask another": "ఇంకో డౌట్ అడుగు",
+  "This browser cannot turn speech into text. Type your doubt, or open Bridge in Chrome.": "ఈ browser మాటలను అక్షరాలుగా మార్చలేదు. డౌట్ టైప్ చేయండి, లేదా Chrome లో Bridge తెరవండి.",
+  "The microphone is switched off for this page. Allow it in the browser's address bar, or type your doubt.": "ఈ పేజీకి మైక్ ఆపి ఉంది. Browser address bar లో అనుమతించండి, లేదా టైప్ చేయండి.",
+  "We did not hear anything. Hold the phone closer and try again.": "ఏమీ వినిపించలేదు. ఫోన్ దగ్గరగా పెట్టుకుని మళ్లీ ప్రయత్నించండి.",
+  "Voice needs the internet. Typing works offline.": "గొంతుతో అడగడానికి internet కావాలి. టైప్ చేయడానికి అక్కర్లేదు.",
+  "The microphone did not start. Try again, or type your doubt.": "మైక్ మొదలవలేదు. మళ్లీ ప్రయత్నించండి, లేదా టైప్ చేయండి.",
+  "The next section is all English. Telugu waits until you ask.": "తర్వాతి భాగం మొత్తం English లో. అడిగినప్పుడే తెలుగు వస్తుంది.",
+  "Telugu takes one step back in the next section.": "తర్వాతి భాగంలో తెలుగు ఒక అడుగు వెనక్కి వెళ్తుంది.",
+  "Telugu comes one step closer in the next section.": "తర్వాతి భాగంలో తెలుగు ఒక అడుగు దగ్గరకు వస్తుంది.",
+  "You are reading in English. Keep going.": "మీరు English లో చదువుతున్నారు. కొనసాగించండి.",
+  "Telugu stays where it is for the next section.": "తర్వాతి భాగంలో తెలుగు ఇలాగే ఉంటుంది.",
+  "You have reached the end of the chapter.": "మీరు పాఠం చివరికి చేరారు.",
 } as const;
 
 export type Phrase = keyof typeof TELUGU;
 
 export function useWords() {
   const ui = useStore((s) => s.ui);
-  return (phrase: Phrase): string => (ui === "te" ? TELUGU[phrase] : phrase);
+  return (phrase: Phrase, fill: Record<string, number> = {}): string => (ui === "te" ? TELUGU[phrase] : phrase).replace(/\{(\w+)\}/g, (_, key: string) => String(fill[key] ?? ""));
 }

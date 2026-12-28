@@ -1,0 +1,184 @@
+/* Large type, one column, strong lines. Nothing here depends on colour. */
+.access-main {
+  width: min(100% - 2 * var(--gutter), 46rem);
+  margin: 24px auto 280px;
+  font-size: 1.3125em;
+  line-height: 1.7;
+}
+
+.access-main h1 {
+  font-size: clamp(3rem, 2rem + 4vw, 5.5rem);
+  font-weight: 800;
+}
+
+.access-toc ol {
+  display: grid;
+  gap: 4px;
+  margin-block: 24px 40px;
+  border-block: 3px solid var(--ink);
+  padding-block: 14px;
+  counter-reset: toc;
+}
+
+.access-toc a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  font-weight: 700;
+}
+
+.access-toc a::before {
+  counter-increment: toc;
+  content: counter(toc);
+  min-width: 1.2em;
+}
+
+.access-main h2 {
+  font-size: 2em;
+  margin-block: 72px 20px;
+}
+
+.access-main h3 {
+  font-size: 1.1em;
+  margin-bottom: 8px;
+}
+
+.ear,
+.access-main > section > figure {
+  padding: 14px 20px;
+  margin-inline: -20px;
+  border-left: 8px solid transparent;
+}
+
+.access-main > section > figure {
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  margin-block: 20px;
+  padding: 20px;
+}
+
+.access-main .now {
+  background: var(--lit);
+  border-left-color: var(--ink);
+}
+
+.ear p {
+  font-family: var(--serif);
+}
+
+.ear .ear-equation {
+  font-weight: 700;
+  font-size: 1.2em;
+}
+
+.ear .page-mark {
+  font: 600 0.75em/1.5 var(--sans);
+  color: var(--ink-soft);
+}
+
+.access-main summary {
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+  padding-top: 10px;
+}
+
+.access-main .check {
+  margin-inline: -20px;
+}
+
+.player {
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 0;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 14px var(--gutter) max(12px, env(safe-area-inset-bottom));
+}
+
+[data-contrast="high"] .player {
+  background: #000;
+  color: #fff;
+  border-top: 3px solid var(--turmeric-line);
+}
+
+.player :focus-visible {
+  outline-color: var(--turmeric);
+}
+
+.player-say {
+  max-height: 30dvh;
+  overflow: auto;
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.player-say p {
+  padding-bottom: 12px;
+  font-size: 1.125em;
+}
+
+.player-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.player-row.small {
+  gap: 4px 26px;
+  margin-top: 6px;
+}
+
+.player .link {
+  color: inherit;
+  min-height: 44px;
+}
+
+.player .link:disabled {
+  opacity: 0.55;
+  text-decoration: none;
+}
+
+.player-button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  flex: 1 1 0;
+  max-width: 180px;
+  min-height: 78px;
+  border: 3px solid currentColor;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+
+.player-button:hover,
+.player-button.main {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+[data-contrast="high"] .player-button:hover,
+[data-contrast="high"] .player-button.main {
+  background: #fff;
+  color: #000;
+}
+
+.player-button.speak {
+  background: var(--kumkum);
+  border-color: var(--kumkum);
+  color: var(--on-kumkum);
+}
+
+.player-button.live {
+  animation: listening 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes listening {
+  to {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--kumkum) 60%, transparent);
+  }
+}

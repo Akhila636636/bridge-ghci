@@ -173,6 +173,17 @@
   text-decoration-thickness: 3px;
 }
 
+.modes-compare {
+  margin-top: 32px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.modes-compare:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .modes :focus-visible {
   outline-color: currentColor;
 }

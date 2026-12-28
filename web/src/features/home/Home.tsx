@@ -192,6 +192,9 @@ function Modes() {
             </li>
           ))}
         </ul>
+        <Link href="/modes" className="button modes-compare">
+          See one page in three modes
+        </Link>
       </div>
     </section>
   );

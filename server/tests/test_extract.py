@@ -1,6 +1,8 @@
 import io
+from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
 
@@ -108,3 +110,24 @@ def test_says_what_is_wrong_with_a_bad_file(textbook: bytes) -> None:
 def test_refuses_a_whole_book(textbook: bytes) -> None:
     with pytest.raises(extract.CannotRead, match="up to 2 pages"):
         extract.read_file(textbook, 2)
+
+
+def test_cuts_out_drawings_and_tables_with_their_words() -> None:
+    pdf = Path(__file__).parents[2] / "content" / "sound" / "sound-chapter.pdf"
+    chapter = extract.read_file(pdf.read_bytes(), 40)
+    figures = [i for i in chapter.items if i.kind == "figure"]
+    assert len(figures) == 5 and all(f.image for f in figures)
+    assert "Aluminium 6 420" in figures[1].words, "a table's rows stay readable"
+    assert figures[3].words == ["high frequency low frequency"], "two drawings side by side are one figure"
+    prose = " ".join(i.text for i in chapter.items if i.kind != "figure")
+    assert "Aluminium" not in prose and "sound going down" not in prose
+    headings = [i.text for i in chapter.items if i.kind == "heading"]
+    assert [h.split(". ")[1] for h in headings] == ["What is sound?", "How fast is sound?", "Echoes and sonar", "Pitch and loudness", "Sounds we cannot hear"]
+
+
+def test_a_new_chapter_knows_the_words_of_a_prepared_one(client: TestClient) -> None:
+    pdf = (Path(__file__).parents[2] / "content" / "sound" / "sound-chapter.pdf").read_bytes() + b"\n% another copy\n"
+    chapter = client.post("/api/chapters", files={"file": ("c.pdf", pdf)}).json()["chapter"]
+    pack = client.get(f"/api/chapters/{chapter}").json()
+    assert pack["glossary"]["echo"]["te"] == "ప్రతిధ్వని"
+    assert all(s["questions"] for s in pack["sections"])
