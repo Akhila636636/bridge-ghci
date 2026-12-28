@@ -122,7 +122,8 @@ def test_cuts_out_drawings_and_tables_with_their_words() -> None:
     prose = " ".join(i.text for i in chapter.items if i.kind != "figure")
     assert "Aluminium" not in prose and "sound going down" not in prose
     headings = [i.text for i in chapter.items if i.kind == "heading"]
-    assert [h.split(". ")[1] for h in headings] == ["What is sound?", "How fast is sound?", "Echoes and sonar", "Pitch and loudness", "Sounds we cannot hear"]
+    names = [h.split(". ")[1] for h in headings]
+    assert names == ["What is sound?", "How fast is sound?", "Echoes and sonar", "Pitch and loudness", "Sounds we cannot hear"]
 
 
 def test_a_new_chapter_knows_the_words_of_a_prepared_one(client: TestClient) -> None:

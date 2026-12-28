@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import type { Plugin } from "vite";
+import { defineConfig } from "vitest/config";
 
 /** Writes sw.js with the exact files of this build, so the whole app opens offline after one visit. */
 function offline(): Plugin {
@@ -27,6 +28,7 @@ export default defineConfig({
   base: process.env.BRIDGE_BASE ?? "/",
   plugins: [react(), offline()],
   server: { proxy: { "/api": "http://127.0.0.1:8000" } },
+  test: { include: ["src/**/*.test.ts"] },
   preview: { proxy: {} },
   build: { target: "es2022", assetsInlineLimit: 0 },
 });
