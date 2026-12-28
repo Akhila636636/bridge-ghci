@@ -1,3 +1,4 @@
+import { languageOf, second } from "../../lib/language";
 import { memo, useState } from "react";
 import { termsIn } from "../../lib/marks";
 import { hasTelugu, type Level, type Pack, type Support, type TextBlock } from "../../lib/pack";
@@ -55,7 +56,7 @@ export const Paragraph = memo(function Paragraph({ pack, block, level, support, 
         </div>
       </div>
 
-      <div className="bank te" lang="te" data-form={full ? "full" : support}>
+      <div className="bank te" lang={second()} data-form={full ? "full" : support}>
         {full && (
           <>
             <ReadAloud lang="te" prefix={`${block.id}:te:`} items={() => readBlock(pack, block, level, "te")} />
@@ -100,7 +101,7 @@ export const Paragraph = memo(function Paragraph({ pack, block, level, support, 
             {telugu && <PeekButton onClick={togglePeek} label={words("Show Telugu")} />}
           </div>
         )}
-        {!full && support === 0 && telugu && <PeekButton onClick={togglePeek} label="తెలుగు" long={words("Show Telugu")} />}
+        {!full && support === 0 && telugu && <PeekButton onClick={togglePeek} label={languageOf(second()).native} long={words("Show Telugu")} />}
       </div>
     </div>
   );

@@ -13,9 +13,10 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints
 
+from . import stories
 from .glossary import MARK, plain, slug
 from .model import Model, ModelError
-from .schemas import Both, Doubt, Line, Pack, Question, QuestionText, Section, Term, TextBlock
+from .schemas import Both, Doubt, Example, Line, Pack, Question, QuestionText, Section, Story, Term, TextBlock
 
 log = logging.getLogger("bridge.write")
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1500)]
@@ -81,6 +82,30 @@ class FigureReply(BaseModel):
     caption_te: Text
     description_en: Text = Field(description="what a sighted student sees, for a student who cannot see it")
     description_te: Text
+    brief_en: Text = Field(default="", description="the one thing the figure shows, in one short sentence")
+    brief_te: Text = ""
+    tactile: Text = Field(default="", description="how a teacher can make this figure to be felt, with cheap materials")
+
+
+class StoryReply(BaseModel):
+    class Item(BaseModel):
+        level: int
+        title: Text
+        lines: list[Text] = Field(min_length=1, max_length=6)
+
+    stories: list[Item] = Field(max_length=8)
+
+
+class ExampleReply(BaseModel):
+    class Item(BaseModel):
+        paragraph: str = Field(description="id of the paragraph the example comes from, such as p3")
+        problem_en: Text
+        problem_te: Text
+        steps_en: list[Text] = Field(min_length=1, max_length=6)
+        steps_te: list[Text] = Field(min_length=1, max_length=6)
+        answer: Text = Field(description="the final answer as one exam sentence with its unit, in English")
+
+    examples: list[Item] = Field(min_length=1, max_length=2)
 
 
 class TitleReply(BaseModel):
@@ -88,7 +113,7 @@ class TitleReply(BaseModel):
 
 
 def steps_in(pack: Pack) -> int:
-    return len(pack.texts()) + 2 * len(pack.sections) + sum(1 for f in pack.figures() if f.image) + 1
+    return len(pack.texts()) + 3 * len(pack.sections) + sum(1 for f in pack.figures() if f.image) + 2
 
 
 def write_pack(pack: Pack, model: Model, save: Callable[[Pack], None], progress: Progress) -> list[str]:
@@ -128,11 +153,16 @@ def write_pack(pack: Pack, model: Model, save: Callable[[Pack], None], progress:
         for name, needed, job in (
             ("questions", not any(q.by == "ai" for q in section.questions), _questions),
             ("doubts", not any(d.by == "ai" and pack.section_of(d.para) is section for d in pack.doubts), _doubts),
+            ("worked examples", not any(e.by == "ai" for e in section.examples), _examples),
         ):
             if needed and any(isinstance(b, TextBlock) for b in section.blocks):
                 step(f"{section.title.en}: {name}", lambda j=job, s=section: j(pack, s, model))  # type: ignore[misc]
             else:
                 done += 1
+    if any(s.by == "ai" for s in pack.stories):
+        done += 1
+    else:
+        step("Stories for early readers", lambda: _stories(pack, model))
     if any(line.standard for b in pack.texts() for line in b.lines):
         pack.origin = "generated"
         pack.written_by = f"{model.service.model} through {model.service.name}"
@@ -272,6 +302,63 @@ Answer in one to three short sentences, only from the section. Give the id of th
     pack.doubts += made
 
 
+def _stories(pack: Pack, model: Model) -> None:
+    """Ask for a story per level. A story that strays from its word list is dropped and the plain draft stays."""
+    if not pack.stories:
+        pack.stories = stories.drafts(pack)
+    lists = "\n".join(f"Level {level} may use: {' '.join(sorted(stories.known(pack, level)))}" for level in (1, 2, 3, 4))
+    try:
+        reply = model.ask(
+            SYSTEM,
+            f"""Write one very short Telugu story for each reading level 1 to 4, for a child of 8 to 10, about the topic "{pack.title.en}".
+Level 1 is single letters and a word, level 2 single words, level 3 short sentences, level 4 a story of 3 or 4 sentences.
+Use ONLY words from the list for that level, spelled exactly as listed.
+
+{lists}""",
+            StoryReply,
+        )
+    except ModelError:
+        # The plain practice sheets are already there, so this is not a part that failed.
+        log.warning("No stories from the model", exc_info=True)
+        return
+    for item in reply.stories:
+        if item.level not in (1, 2, 3, 4):
+            continue
+        story = Story(id=f"st-g{item.level}", level=item.level, title=item.title, face=stories.FACES[item.level], lines=item.lines)
+        if not stories.unknown_words(pack, story):
+            pack.stories = sorted([*(s for s in pack.stories if s.id != story.id), story], key=lambda s: s.level)
+
+
+def _examples(pack: Pack, section: Section, model: Model) -> None:
+    source, blocks = _source(pack, section)
+    reply = model.ask(
+        SYSTEM,
+        f"""Write one worked example from this section, the way a student shows working in an exam. Use only the numbers and facts in the section.
+Give the problem in English and in Telugu. Give the working as short steps, each in English and in Telugu, in the same order.
+Give the final answer in English, as one sentence with its unit, such as "The wall is 343 metres away."
+
+{source}""",
+        ExampleReply,
+    )
+    new_id = _next("x", [e.id for s in pack.sections for e in s.examples])
+    made = []
+    for item in reply.examples:
+        if item.paragraph not in blocks or len(item.steps_en) != len(item.steps_te):
+            continue
+        made.append(
+            Example(
+                id=new_id(),
+                page=blocks[item.paragraph].page,
+                problem=Both(en=item.problem_en, te=item.problem_te),
+                steps=[Both(en=en, te=te) for en, te in zip(item.steps_en, item.steps_te, strict=True)],
+                answer=item.answer,
+            )
+        )
+    if not made:
+        raise ModelError("No worked example could be used.")
+    section.examples = made
+
+
 def _figure(block, model: Model) -> None:  # type: ignore[no-untyped-def]
     prompt = f"""This figure is on page {block.page} of a science chapter. Its caption is: {block.caption.en or "none"}
 Describe only what can be seen. Read out labels and values. Write 2 to 5 sentences. If you cannot see the picture, \
@@ -279,3 +366,5 @@ describe only what the caption says and do not guess."""
     reply = model.ask(SYSTEM, prompt, FigureReply, image=block.image)
     block.title.te, block.caption.te = reply.title_te, reply.caption_te if block.caption.en else ""
     block.description = Both(en=reply.description_en, te=reply.description_te)
+    block.brief = Both(en=reply.brief_en, te=reply.brief_te)
+    block.tactile = reply.tactile[:400] or block.tactile

@@ -6,6 +6,8 @@ export interface Result {
   studied_before: string;
   date: string;
   score: number;
+  /** Out of five, before reading. */
+  pre_score: number;
   read_seconds: number;
   quiz_seconds: number;
   sure: number;
@@ -16,7 +18,7 @@ export interface Result {
 }
 
 const KEY = "bridge.study";
-export const COLUMNS: (keyof Result)[] = ["seat", "group", "studied_before", "date", "score", "read_seconds", "quiz_seconds", "sure", "easy", "again", "answers"];
+export const COLUMNS: (keyof Result)[] = ["seat", "group", "studied_before", "date", "pre_score", "score", "read_seconds", "quiz_seconds", "sure", "easy", "again", "answers"];
 
 export function allResults(): Result[] {
   try {

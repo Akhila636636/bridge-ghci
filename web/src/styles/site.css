@@ -1,0 +1,479 @@
+/* The website: a normal page with a header, sections and a footer. Reading pages keep their own layout. */
+
+:lang(hi),
+:lang(mr),
+:lang(ne),
+:lang(sa),
+:lang(mai),
+:lang(doi),
+:lang(kok),
+:lang(brx),
+:lang(bn),
+:lang(as),
+:lang(gu),
+:lang(kn),
+:lang(ml),
+:lang(od),
+:lang(pa),
+:lang(ta),
+:lang(ur),
+:lang(sd),
+:lang(ks),
+:lang(mni),
+:lang(sat) {
+  font-family: "Nirmala UI", "Noto Sans", system-ui, sans-serif;
+  line-height: 1.7;
+}
+
+.site {
+  min-height: 100dvh;
+  background: var(--wash);
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), 1120px);
+  margin-inline: auto;
+}
+
+/* Header */
+.site-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.site-bar-in {
+  width: min(100% - 2 * var(--gutter), 1200px);
+  margin-inline: auto;
+  min-height: 64px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding-block: 8px;
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  flex: 1;
+}
+.site-nav a {
+  font-weight: 600;
+  text-decoration: none;
+  padding: 6px 0;
+}
+.site-nav a:hover {
+  text-decoration: underline;
+}
+.site-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lang-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.lang-pick select {
+  min-height: 40px;
+  max-width: 230px;
+  padding: 4px 8px;
+  border: 2px solid var(--ink-soft);
+  border-radius: 8px;
+  background: var(--paper);
+}
+.lang-pick .lang-label {
+  font-weight: 600;
+}
+
+/* Hero */
+.hero {
+  padding: clamp(40px, 7vw, 88px) 0 clamp(32px, 5vw, 56px);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+.eyebrow {
+  color: var(--kumkum);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+.hero h1 {
+  font-size: clamp(2rem, 4.6vw, 3.25rem);
+  margin-top: 10px;
+}
+.lead {
+  margin-top: 18px;
+  font-size: 1.15rem;
+  max-width: 60ch;
+  color: var(--ink-soft);
+}
+.cta {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.start-steps {
+  display: grid;
+  gap: 12px;
+  counter-reset: none;
+}
+.start-steps li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 14px;
+  align-items: start;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--wash);
+}
+.start-steps b {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--turmeric);
+  color: #000;
+}
+.start-steps strong {
+  display: block;
+}
+
+/* Sections and cards */
+.section {
+  padding: clamp(40px, 6vw, 72px) 0 0;
+}
+.section h2,
+.band h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.section > p {
+  margin-top: 6px;
+  margin-bottom: 22px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px;
+  margin-top: 8px;
+}
+.cards.three {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 22px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+.card h3 {
+  font-size: 1.2rem;
+}
+.card:hover {
+  border-color: var(--ink-soft);
+}
+.card .native {
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.card.mode.bridge {
+  border-top: 6px solid var(--turmeric-line);
+}
+.card.mode.access {
+  border-top: 6px solid #2f6fb8;
+}
+.card.mode.foundation {
+  border-top: 6px solid var(--leaf);
+}
+.card.add-card {
+  border-style: dashed;
+  align-items: flex-start;
+  justify-content: center;
+}
+.card .link {
+  margin-top: auto;
+}
+.card .shelf-braid {
+  margin-top: auto;
+}
+
+/* Band and footer */
+.band {
+  margin-top: clamp(48px, 7vw, 80px);
+  padding: 44px 0;
+  background: var(--ink);
+  color: var(--paper);
+}
+.band a.button {
+  background: var(--kumkum);
+  color: var(--on-kumkum);
+}
+.band-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.band-grid > div {
+  max-width: 62ch;
+}
+.band p {
+  margin-top: 10px;
+}
+.site-foot {
+  padding: 36px 0 48px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+.foot-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+/* Tour */
+.tour-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(0 0 0 / 0.55);
+}
+.tour {
+  width: min(100%, 560px);
+  padding: 28px;
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.3);
+}
+.tour-count {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.tour h2 {
+  margin-top: 6px;
+  font-size: 1.6rem;
+}
+.tour-body {
+  margin-top: 12px;
+  font-size: 1.05rem;
+}
+.tour-dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 18px;
+}
+.tour-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rule);
+}
+.tour-dots i.on {
+  background: var(--kumkum);
+}
+.tour-actions {
+  margin-top: 18px;
+}
+
+.wrap-note {
+  width: min(100% - 2 * var(--gutter), 1200px);
+  margin: 16px auto 0;
+}
+
+@media (max-width: 800px) {
+  .hero-grid,
+  .foot-grid {
+    grid-template-columns: 1fr;
+  }
+  .site-nav {
+    width: 100%;
+  }
+}
+
+/* Reading pages: a page of cards. English and the second language sit side by side,
+   divided by a line, with no coloured slabs. The support slider still moves the divider. */
+.reader main {
+  width: min(100% - 2 * var(--gutter), 1100px);
+  margin-inline: auto;
+  padding-top: 28px;
+}
+.reader .chapter-head,
+.reader .chapter-section {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.reader .chapter-head {
+  padding: 24px;
+}
+.reader .chapter-head h1 {
+  font-size: clamp(2rem, 4vw, 2.6rem);
+}
+.reader .chapter-section {
+  padding-top: 4px;
+}
+.reader .banks {
+  background: none;
+  padding-bottom: 8px;
+}
+.reader .block + .block {
+  border-top: 1px solid var(--rule);
+}
+.reader .bank.en,
+.reader .bank.te {
+  padding: 16px clamp(16px, 2.4vw, 32px);
+}
+.reader .bank.en {
+  background: var(--paper);
+  border-right: 1px solid var(--rule);
+}
+.reader .bank.te {
+  background: color-mix(in srgb, var(--turmeric) 9%, var(--paper));
+}
+.reader .section-head .bank.en h2 {
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+}
+.reader .section-head {
+  background: var(--wash);
+}
+.reader .notice.wrap-note {
+  margin-top: 0;
+  margin-bottom: 24px;
+}
+
+/* Access: a document with normal headings, quiet rules, and a light control bar. */
+.access {
+  background: var(--paper);
+}
+.access .access-main {
+  font-size: 1.125rem;
+  margin-bottom: 240px;
+}
+.access .access-main h1 {
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.access .access-main h2 {
+  font-size: 1.5rem;
+  margin: 44px 0 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+.access .access-toc ol {
+  border-block: 1px solid var(--rule);
+}
+.access .access-toc a {
+  font-size: 1.05rem;
+}
+.access .access-main > section > figure {
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--wash);
+}
+.access .player {
+  background: var(--paper);
+  color: var(--ink);
+  border-top: 1px solid var(--rule);
+  box-shadow: 0 -6px 18px rgb(0 0 0 / 0.07);
+}
+
+/* Foundation: calm cards with big buttons, not a cartoon outlined in black. */
+div.kids {
+  background: var(--wash);
+}
+div.kids .kid-bar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+div.kids .kid-card {
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+  margin-top: 16px;
+}
+div.kids .kid-button {
+  border: 2px solid var(--ink-soft);
+  box-shadow: none;
+}
+div.kids .kid-button.main {
+  border-color: var(--turmeric-line);
+  background: var(--turmeric);
+  color: #000;
+}
+div.kids .kid-tile {
+  border: 2px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.kids-intro {
+  width: min(100%, 720px);
+  margin: 20px auto 0;
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* Worked examples: the problem, the working and the answer, on a quiet card. */
+.worked {
+  margin: 20px clamp(16px, 2.4vw, 32px);
+  padding: 16px 20px;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--turmeric-line);
+  border-radius: 12px;
+  background: var(--wash);
+}
+.worked-label {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.worked-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.worked-steps {
+  margin: 10px 0;
+  padding-left: 1.4em;
+}
+.worked-answer {
+  margin: 8px 0 0;
+}
+@media (max-width: 640px) {
+  .worked-grid {
+    grid-template-columns: 1fr;
+  }
+}

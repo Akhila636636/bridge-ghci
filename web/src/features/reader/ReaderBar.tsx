@@ -7,6 +7,7 @@ import { useWords } from "../../lib/words";
 import { Braid } from "../../ui/Braid";
 import { Icon } from "../../ui/icons";
 import { Sheet } from "../../ui/Sheet";
+import { LanguagePick } from "../../ui/LanguagePick";
 
 const LEVEL_NAMES = { simple: "Simple", standard: "Standard", original: "Original" } as const;
 const SUPPORT_NAMES = { 3: "Beside", 2: "Key idea", 1: "Words", 0: "When I ask" } as const;
@@ -97,6 +98,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
           {words("Wider spacing")}
           <input type="checkbox" role="switch" checked={spacing} onChange={flip("spacing")} />
         </label>
+        <LanguagePick id="settings-language" />
         <label className="switch">
           <span>
             {words("Interface in Telugu")} {ui === "en" && <span lang="te">(తెలుగు)</span>}

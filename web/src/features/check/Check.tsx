@@ -1,7 +1,8 @@
+import { languageOf, second } from "../../lib/language";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { decide, step, type Outcome } from "../../engine/fading";
 import type { Lang, Pack, Question, Section, Support } from "../../lib/pack";
-import { updateChapter, useProgress, useStore } from "../../lib/store";
+import { logIt, updateChapter, useProgress, useStore } from "../../lib/store";
 import { isLimited, supportFor } from "../../lib/support";
 import { useWords, type Phrase } from "../../lib/words";
 import { Icon } from "../../ui/icons";
@@ -26,6 +27,7 @@ export function Check({ pack, section, next, onNext, onRevisit }: { pack: Pack; 
 
   const finish = (all: Record<string, Outcome>) => {
     const paragraphs = section.blocks.filter((b) => b.kind !== "figure").map((b) => b.id);
+    logIt("bridge", "check finished", `${section.id}: ${Object.values(all).filter((o) => o === "english").length} of ${total} in English`);
     updateChapter(pack.id, (p) => {
       const now = supportFor(pack, p, section.id);
       const peeked = now === 3 ? 0 : paragraphs.filter((id) => p.peeked.includes(id)).length / Math.max(1, paragraphs.length);
@@ -109,7 +111,7 @@ function Ask({ clip, question, number, total, last, onDone }: { clip: string | u
       <div className="check-inner" lang={lang}>
         <p className="check-count" lang={ui}>
           {words("{n} of {total}", { n: number, total })}
-          {lang === "te" && <span> · {words("The same question in Telugu")}</span>}
+          {lang === "te" && <span> · {words("In Telugu")}</span>}
         </p>
         <h3 ref={heading} tabIndex={-1} className="check-stem">
           {text.stem}
@@ -129,14 +131,19 @@ function Ask({ clip, question, number, total, last, onDone }: { clip: string | u
             );
           })}
         </ul>
+        {picked === null && question.te.stem !== "" && (
+          <button type="button" className="link" lang={lang === "en" ? second() : "en"} onClick={() => setStage({ lang: lang === "en" ? "te" : "en", picked: null })}>
+            {lang === "te" ? "Answer in English" : `Answer in ${languageOf(second()).native}`}
+          </button>
+        )}
         <div aria-live="polite" className="check-reply">
           {retry && (
             <>
               <p>
                 <b>{words("Not this one")}.</b> {words("Was it the English, or the idea? Try it once more.")}
               </p>
-              <button type="button" className="button" lang="te" onClick={() => setStage({ lang: "te", picked: null })}>
-                తెలుగులో చూడు
+              <button type="button" className="button" lang={second()} onClick={() => setStage({ lang: "te", picked: null })}>
+                {second() === "te" ? "తెలుగులో చూడు" : `Show in ${languageOf(second()).native}`}
               </button>
             </>
           )}

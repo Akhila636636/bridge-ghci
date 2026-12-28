@@ -1,3 +1,5 @@
+import { logIt, readState, tapped } from "../../lib/store";
+import { second } from "../../lib/language";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { independence } from "../../engine/fading";
@@ -13,6 +15,7 @@ import { TermSheet } from "../../ui/TermSheet";
 import { Check } from "../check/Check";
 import { DoubtPanel } from "../doubt/DoubtPanel";
 import { FigureRow } from "./FigureRow";
+import { WorkedExamples } from "./WorkedExample";
 import { Paragraph } from "./Paragraph";
 import { ReaderBar } from "./ReaderBar";
 import { useChapter } from "./useChapter";
@@ -34,7 +37,7 @@ const jump = (id: string, focus = true) => {
 /** Keep the voice clips for offline use, unless the student is saving data. */
 function keepClips(pack: Pack) {
   const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-  if (!saving) void navigator.serviceWorker?.ready.then((r) => r.active?.postMessage({ keep: Object.values(pack.audio) }));
+  if (!saving && !readState().profile.saveData) void navigator.serviceWorker?.ready.then((r) => r.active?.postMessage({ keep: Object.values(pack.audio) }));
 }
 
 export function Chapter({ pack }: { pack: Pack }) {
@@ -53,6 +56,7 @@ export function Chapter({ pack }: { pack: Pack }) {
   useEffect(() => {
     document.title = `${pack.title.en} · Bridge`;
     keepClips(pack);
+    logIt("bridge", "opened", pack.id);
     return stop;
   }, [pack]);
 
@@ -73,6 +77,7 @@ export function Chapter({ pack }: { pack: Pack }) {
       open: (id: string, element: HTMLElement) => {
         from.current = element;
         setTerm(id);
+        tapped(pack.id, id);
       },
     }),
     [pack],
@@ -84,6 +89,11 @@ export function Chapter({ pack }: { pack: Pack }) {
         <ReaderBar pack={pack} here={here} onAsk={() => setAsking(true)} />
         <main id="main">
           <ChapterHead pack={pack} />
+          {pack.notice && (
+            <p className="notice wrap-note" role="status">
+              {pack.notice}
+            </p>
+          )}
           {pack.sections.map((section, i) => {
             const support = supportFor(pack, progress, section.id);
             const next = pack.sections[i + 1];
@@ -99,7 +109,7 @@ export function Chapter({ pack }: { pack: Pack }) {
                         {words("Page")} {section.page}
                       </p>
                     </div>
-                    <div className="bank te" lang="te">
+                    <div className="bank te" lang={second()}>
                       {support > 0 && section.title.te && <p className="title-te">{section.title.te}</p>}
                     </div>
                   </header>
@@ -110,6 +120,7 @@ export function Chapter({ pack }: { pack: Pack }) {
                       <FigureRow key={block.id} pack={pack} block={block} support={support} found={found === block.id} />
                     ),
                   )}
+                  <WorkedExamples examples={section.examples} />
                 </div>
                 <Check pack={pack} section={section} next={next} onRevisit={show} onNext={() => jump(next ? next.id : "summary")} />
               </section>
@@ -148,7 +159,7 @@ function ChapterHead({ pack }: { pack: Pack }) {
             {[pack.subject.en, pack.grade].filter(Boolean).join(", ")}
           </p>
         </div>
-        <div className="bank te" lang="te">
+        <div className="bank te" lang={second()}>
           {pack.title.te && <p className="title-te">{pack.title.te}</p>}
           {pack.subject.te && <p>{pack.subject.te}</p>}
         </div>
@@ -246,7 +257,7 @@ function Practice({ pack, ids }: { pack: Pack; ids: string[] }) {
             <li key={id}>
               <details>
                 <summary lang="en">{t.en}</summary>
-                <p lang="te">
+                <p lang={second()}>
                   <b>{t.te}</b> {t.meaning_te}
                 </p>
               </details>

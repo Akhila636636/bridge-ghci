@@ -1,3 +1,4 @@
+import { languageOf, second } from "./language";
 import { useSyncExternalStore } from "react";
 import type { Lang } from "./pack";
 
@@ -48,7 +49,7 @@ export const usePlaying = () =>
 synth?.getVoices();
 
 function voiceFor(lang: Lang): SpeechSynthesisVoice | undefined {
-  const wanted = lang === "te" ? ["te-in", "te"] : ["en-in", "en-gb", "en"];
+  const wanted = lang === "te" ? [languageOf(second()).tag.toLowerCase(), second()] : ["en-in", "en-gb", "en"];
   const voices = synth?.getVoices() ?? [];
   for (const prefix of wanted) {
     const match = voices.find((v) => v.lang.toLowerCase().replace("_", "-").startsWith(prefix));
@@ -75,7 +76,7 @@ function speakOne(item: Utterance): Promise<"done" | "failed" | "missing"> {
   return new Promise((resolve) => {
     const utterance = new SpeechSynthesisUtterance(item.text);
     if (voice) utterance.voice = voice;
-    utterance.lang = item.lang === "te" ? "te-IN" : (voice?.lang ?? "en-IN");
+    utterance.lang = item.lang === "te" ? languageOf(second()).tag : (voice?.lang ?? "en-IN");
     utterance.rate = rate;
     utterance.onend = () => resolve("done");
     utterance.onerror = (event) => resolve(event.error === "canceled" || event.error === "interrupted" ? "done" : "failed");

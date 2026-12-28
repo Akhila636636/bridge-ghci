@@ -44,3 +44,6 @@ export async function translateHere(
     translator.destroy();
   }
 }
+
+/** Readings for early readers. A child sees none of them until a teacher has checked it. */
+export const storyTargets = (pack: Pack): string[] => (pack.stories ?? []).map((s) => s.id);

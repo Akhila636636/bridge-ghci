@@ -31,7 +31,7 @@ const TELUGU = {
   "See how you did": "మీ ఫలితం చూడండి",
   Right: "సరైనది",
   "Not this one": "ఇది కాదు",
-  "The same question in Telugu": "అదే ప్రశ్న తెలుగులో",
+  "In Telugu": "తెలుగులో",
   "Speak now": "మాట్లాడండి",
   "Listening": "వింటున్నాను",
   "Type your doubt": "మీ డౌట్ టైప్ చేయండి",
@@ -93,11 +93,14 @@ const TELUGU = {
   "You are reading in English. Keep going.": "మీరు English లో చదువుతున్నారు. కొనసాగించండి.",
   "Telugu stays where it is for the next section.": "తర్వాతి భాగంలో తెలుగు ఇలాగే ఉంటుంది.",
   "You have reached the end of the chapter.": "మీరు పాఠం చివరికి చేరారు.",
+  "Worked example": "సాధించిన ఉదాహరణ",
+  "Answer": "సమాధానం",
 } as const;
 
 export type Phrase = keyof typeof TELUGU;
 
 export function useWords() {
   const ui = useStore((s) => s.ui);
-  return (phrase: Phrase, fill: Record<string, number> = {}): string => (ui === "te" ? TELUGU[phrase] : phrase).replace(/\{(\w+)\}/g, (_, key: string) => String(fill[key] ?? ""));
+  const hindi = useStore((s) => s.profile.language === "hi");
+  return (phrase: Phrase, fill: Record<string, number> = {}): string => (ui === "te" ? TELUGU[phrase] : hindi ? phrase.replace(/Telugu/g, "Hindi") : phrase).replace(/\{(\w+)\}/g, (_, key: string) => String(fill[key] ?? ""));
 }

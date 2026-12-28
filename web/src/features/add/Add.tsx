@@ -184,8 +184,8 @@ function Ready({ pack, already, firstJob }: { pack: Pack; already: boolean; firs
       </dl>
       {firstJob && <Writing job={firstJob} />}
       <div className="row">
-        <Link href={`/read/${pack.id}`} className="button">
-          Open the chapter
+        <Link href={`/chapter/${pack.id}`} className="button">
+          Choose a learner mode
         </Link>
         {waiting && (
           <Link href={`/teacher/${pack.id}`} className="button quiet">

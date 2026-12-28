@@ -354,6 +354,8 @@ def _keep_teacher_changes(current: Pack, latest: Pack) -> None:
     done = {b.id: b for b in latest.texts() if b.id in latest.review.approved}
     for section in current.sections:
         section.blocks = [done.get(b.id, b) for b in section.blocks]
+    kept = {s.id: s for s in latest.stories if s.id in latest.review.approved}
+    current.stories = [kept.get(s.id, s) for s in current.stories]
     have = {d.id for d in current.doubts}
     current.doubts += [d for d in latest.doubts if d.by == "teacher" and d.id not in have]
 

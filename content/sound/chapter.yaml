@@ -268,6 +268,8 @@ sections:
       - id: f1
         kind: figure
         figure: compression
+        brief: { en: "Sound moves as squeezed and spread-out bands of air.", te: "ధ్వని గాలిలో దగ్గరగా, దూరంగా ఉన్న పట్టీలుగా కదులుతుంది." }
+        tactile: "String 20 beads on a thread. Bunch some close and leave others far apart, then let the student feel the bunches along the line."
         title: { en: "Sound moving through air", te: "గాలిలో ధ్వని ప్రయాణం" }
         caption:
           en: Crowded bands are compressions. Thin bands are rarefactions.
@@ -354,6 +356,8 @@ sections:
       - id: f2
         kind: figure
         figure: race
+        brief: { en: "Sound is slowest in air and fastest in solids.", te: "ధ్వని గాలిలో నెమ్మదిగా, ఘన పదార్థాల్లో వేగంగా వెళ్తుంది." }
+        tactile: "Cut five card strips with lengths in the same ratio as the speeds, about 1, 4, 11, 15 and 19 cm, and glue them side by side."
         title: { en: "One second of travel", te: "ఒక్క సెకనులో ఎంత దూరం?" }
         caption:
           en: Speed of sound in metres per second, from the chapter's table.
@@ -461,6 +465,18 @@ sections:
           options: [కాంతి ధ్వని కంటే చాలా వేగంగా వెళ్తుంది, ధ్వని ఆలస్యంగా పుడుతుంది, మన కళ్లు చెవుల కంటే పెద్దవి, మేఘాలు ధ్వనిని ఆపుతాయి]
           why: రెండూ ఒకేసారి పుడతాయి. కానీ కాంతి దాదాపు వెంటనే మనల్ని చేరుతుంది.
 
+    examples:
+      - id: x2
+        page: 2
+        problem:
+          en: "Sound travels about how many times faster in brick than in air? Use the speeds in the table: brick 3650 metres per second, air 343 metres per second."
+          te: "ఇటుకలో ధ్వని గాలిలో కంటే ఎన్ని రెట్లు వేగంగా వెళ్తుంది? పట్టికలోని వేగాలను వాడండి: ఇటుకలో సెకనుకు 3650 మీటర్లు, గాలిలో సెకనుకు 343 మీటర్లు."
+        steps:
+          - en: "Divide the speed in brick by the speed in air. 3650 ÷ 343 = 10.6, to one decimal place."
+            te: "ఇటుకలోని వేగాన్ని గాలిలోని వేగంతో భాగించండి. 3650 ÷ 343 = 10.6 (ఒక దశాంశ స్థానం వరకు)."
+        answer: "Sound travels about 10.6 times faster in brick than in air."
+        by: teacher
+
   - id: echoes-and-sonar
     title: { en: "Echoes and sonar", te: "ప్రతిధ్వని, సోనార్" }
     blocks:
@@ -506,6 +522,8 @@ sections:
       - id: f3
         kind: figure
         figure: sonar
+        brief: { en: "A ship finds the depth by timing an echo from the sea floor.", te: "ఓడ echo కు పట్టే సమయంతో సముద్రం లోతు తెలుసుకుంటుంది." }
+        tactile: "Glue a card boat at the top and sandpaper for the seabed. Stretch one wool thread down and another back up."
         title: { en: "How a ship measures depth", te: "ఓడ లోతును ఎలా కొలుస్తుంది?" }
         caption:
           en: The sound goes down and comes back, so half the time is the time to the seabed.
@@ -601,6 +619,31 @@ sections:
           stem: Sonar తో లోతు కనుక్కోవడానికి ఓడ దేన్ని కొలవాలి?
           options: [ధ్వని తిరిగి రావడానికి పట్టే సమయం, నీటి రంగు, ఓడ బరువు, అలల ఎత్తు]
           why: సమయం, ధ్వని speed రెండూ కలిస్తే దూరం తెలుస్తుంది.
+    examples:
+      - id: x1
+        page: 3
+        problem:
+          en: A sound from a wall comes back as an echo after 2 seconds. Sound travels 343 metres in one second in air. How far away is the wall?
+          te: ఒక గోడ నుండి ధ్వని 2 సెకన్ల తర్వాత ప్రతిధ్వనిగా తిరిగి వస్తుంది. గాలిలో ధ్వని ఒక సెకనులో 343 మీటర్లు వెళ్తుంది. గోడ ఎంత దూరంలో ఉంది?
+        steps:
+          - en: In 2 seconds the sound goes to the wall and back. Distance = 343 × 2 = 686 metres.
+            te: 2 సెకన్లలో ధ్వని గోడకు వెళ్లి తిరిగి వస్తుంది. మొత్తం దూరం = 343 × 2 = 686 మీటర్లు.
+          - en: The wall is half of that distance. 686 ÷ 2 = 343 metres.
+            te: గోడ ఆ మొత్తం దూరంలో సగం దూరంలో ఉంది. 686 ÷ 2 = 343 మీటర్లు.
+        answer: The wall is 343 metres away.
+        by: teacher
+      - id: x3
+        page: 3
+        problem:
+          en: "A ship sends out a sonar pulse, and its echo comes back from the sea floor 2 seconds later. Sound travels 1 531 metres per second in sea water. How deep is the sea here?"
+          te: "ఒక ఓడ సోనార్ తరంగాన్ని పంపుతుంది. సముద్రపు అడుగు నుండి ప్రతిధ్వని 2 సెకన్ల తర్వాత తిరిగి వస్తుంది. సముద్రపు నీటిలో ధ్వని సెకనుకు 1531 మీటర్లు వెళ్తుంది. ఇక్కడ సముద్రం ఎంత లోతుగా ఉంది?"
+        steps:
+          - en: "The sound goes down and comes back in 2 seconds, so the total distance is 1531 × 2 = 3062 metres."
+            te: "ధ్వని కిందికి వెళ్లి తిరిగి రావడానికి 2 సెకన్లు పడుతుంది. మొత్తం దూరం 1531 × 2 = 3062 మీటర్లు."
+          - en: "The sea is half of that distance deep. 3062 ÷ 2 = 1531 metres."
+            te: "సముద్రం లోతు ఆ దూరంలో సగం. 3062 ÷ 2 = 1531 మీటర్లు."
+        answer: "The sea is 1 531 metres deep here."
+        by: teacher
 
   - id: pitch-and-loudness
     title: { en: "Pitch and loudness", te: "స్థాయిత్వం, తీవ్రత" }
@@ -625,6 +668,8 @@ sections:
       - id: f4
         kind: figure
         figure: wavelab
+        brief: { en: "Faster vibration makes a higher pitch; bigger vibration makes a louder sound.", te: "వేగంగా కంపిస్తే pitch ఎక్కువ; పెద్దగా కంపిస్తే శబ్దం గట్టిగా ఉంటుంది." }
+        tactile: "Bend two wires into waves: one with many close humps, one with few. Make two more with tall and short humps."
         title: { en: "Change the wave and hear it", te: "తరంగాన్ని మార్చి విని చూడండి" }
         caption:
           en: Frequency changes the pitch. Amplitude changes the loudness.
@@ -748,6 +793,8 @@ sections:
       - id: f5
         kind: figure
         figure: ranges
+        brief: { en: "Some animals hear sounds far above and below what people hear.", te: "కొన్ని జంతువులు మనిషి వినలేని శబ్దాలను కూడా వింటాయి." }
+        tactile: "Use strings of different lengths on a ruled card, one for each listener, and knot the point where human hearing ends."
         title: { en: "Who can hear what?", te: "ఎవరు ఏది వినగలరు?" }
         caption:
           en: Hearing ranges from the chapter's table. The shaded part is ultrasound.
@@ -853,3 +900,14 @@ sections:
           stem: వీటిలో ultrasound ఉపయోగం ఏది?
           options: [కిడ్నీలో రాళ్లను పగలగొట్టడం, గదికి వెలుగు ఇవ్వడం, అన్నం వండటం, ఫోన్ ఛార్జ్ చేయడం]
           why: బలమైన ultrasound కిడ్నీలో రాళ్లను చిన్న ముక్కలుగా పగలగొట్టగలదు.
+
+# Short readings for early readers (Foundation). Words must be on content/glossary/levels.json.
+stories:
+  - {"id": "st-a1", "level": 1, "title": "గ", "face": "🔤", "lines": ["గ", "చ", "మ"], "by": "teacher"}
+  - {"id": "st-a2", "level": 1, "title": "ల", "face": "🔡", "lines": ["ల", "ప", "న"], "by": "teacher"}
+  - {"id": "st-w1", "level": 2, "title": "గంట", "face": "🔔", "lines": ["గంట", "చెవి", "గాలి"], "by": "teacher"}
+  - {"id": "st-w2", "level": 2, "title": "పిట్ట", "face": "🐦", "lines": ["పిట్ట", "చెట్టు", "పాట"], "by": "teacher"}
+  - {"id": "st-s1", "level": 3, "title": "గంట", "face": "🔔", "lines": ["ఇది గంట.", "గంట మోగింది.", "రవి విన్నాడు."], "by": "teacher"}
+  - {"id": "st-s2", "level": 3, "title": "పాట", "face": "🐦", "lines": ["ఒక పిట్ట వచ్చింది.", "పిట్ట పాడింది.", "అమ్మ విన్నది."], "by": "teacher"}
+  - {"id": "st-t1", "level": 4, "title": "గుడి గంట", "face": "🛕", "lines": ["గుడిలో ఒక పెద్ద గంట ఉంది.", "లత గంట కొట్టింది.", "గంట వణికింది.", "గాలి కూడా కదిలింది.", "ఆ కదలిక లత చెవికి చేరింది."], "by": "teacher"}
+  - {"id": "st-t2", "level": 4, "title": "కొండ పాట", "face": "⛰️", "lines": ["కొండ దగ్గర రవి అరిచింది.", "ఆ పాట తిరిగి వచ్చింది.", "ఎవరు అని రవి అన్నాడు.", "లత నవ్వింది."], "by": "teacher"}

@@ -61,6 +61,11 @@ class FigureBlock(Model):
     title: Both = Both()
     caption: Both = Both()
     description: Both = Both()
+    #: One sentence, for a quick listen. `description` is the full account.
+    brief: Both = Both()
+    #: How a teacher could make this figure to be felt by hand.
+    tactile: Short = ""
+    rows: list[list[Short]] | None = None
     image: str | None = None
     data: list[dict[str, str | int | float]] | None = None
 
@@ -91,12 +96,24 @@ class Question(Model):
         return self
 
 
+class Example(Model):
+    """A worked example: the working in both languages, and the answer written the way an exam wants it."""
+
+    id: Id
+    page: int
+    problem: Both = Both()
+    steps: list[Both] = Field(default=[], max_length=8)
+    answer: Short = ""
+    by: Maker = "ai"
+
+
 class Section(Model):
     id: Id
     page: int
     title: Both
     blocks: list[Block]
     questions: list[Question] = []
+    examples: list[Example] = []
 
 
 class Doubt(Model):
@@ -106,6 +123,17 @@ class Doubt(Model):
     q: Both
     ask: list[Short] = []
     a: Both
+    by: Maker = "ai"
+
+
+class Story(Model):
+    """A few lines of Telugu for an early reader, built on this chapter's topic."""
+
+    id: Id
+    level: int = Field(ge=1, le=4)
+    title: Short
+    face: Short = ""
+    lines: list[Short] = Field(min_length=1, max_length=6)
     by: Maker = "ai"
 
 
@@ -140,6 +168,7 @@ class Pack(Model):
     glossary: dict[str, Term] = {}
     sections: list[Section]
     doubts: list[Doubt] = []
+    stories: list[Story] = []
     audio: dict[str, str] = {}
     held_back: bool = False
     warnings: dict[str, list[str]] = {}

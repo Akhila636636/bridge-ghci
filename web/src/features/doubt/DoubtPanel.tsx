@@ -1,3 +1,6 @@
+import { speak } from "../../lib/speech";
+import { logIt, readState } from "../../lib/store";
+import { second, SECOND_NAME } from "../../lib/language";
 import { useMemo, useState } from "react";
 import { Matcher, type Answer } from "../../engine/match";
 import { api } from "../../lib/api";
@@ -31,7 +34,14 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
     const asked = text.trim().slice(0, 300);
     if (!asked) return;
     setKept("no");
-    setReply({ asked, answer: matcher.find(asked) });
+    const answer = matcher.find(asked);
+    logIt("bridge", "doubt", answer.kind);
+    setReply({ asked, answer });
+    // A learner who takes things in by ear hears the answer without asking.
+    if (answer.kind === "answer" && readState().profile.intake !== "read") {
+      const { a, id } = answer.doubt;
+      void speak([{ key: "answer:te", lang: a.te ? "te" : "en", text: a.te || a.en, clip: a.te ? pack.audio[id] : undefined }]);
+    }
   };
   const listener = useListener(ask);
 
@@ -85,7 +95,7 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
               {(["te", "en"] as const).map((value) => (
                 <label key={value}>
                   <input type="radio" name="speak" checked={lang === value} onChange={() => setLang(value)} />
-                  <span lang={value}>{value === "te" ? "తెలుగు or mixed" : "English"}</span>
+                  <span lang={value}>{value === "te" ? `${SECOND_NAME[second()]} or mixed` : "English"}</span>
                 </label>
               ))}
             </fieldset>
@@ -157,7 +167,7 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
                   {reply.answer.doubts.map((d) => (
                     <li key={d.id}>
                       <button type="button" onClick={() => pick(d)}>
-                        <span lang="te">{d.q.te}</span>
+                        <span lang={second()}>{d.q.te}</span>
                         <span lang="en">{d.q.en}</span>
                       </button>
                     </li>
@@ -191,7 +201,7 @@ function Prepared({ pack, doubt, onShow }: { pack: Pack; doubt: Doubt; onShow: (
   return (
     <article className="answer">
       {doubt.a.te && (
-        <div className="answer-te" lang="te">
+        <div className="answer-te" lang={second()}>
           <ReadAloud lang="te" prefix="answer:te" items={() => [{ key: "answer:te", lang: "te", text: doubt.a.te, clip: pack.audio[doubt.id] }]} />
           <p>{doubt.a.te}</p>
         </div>

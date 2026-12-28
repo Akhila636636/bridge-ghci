@@ -1,3 +1,4 @@
+import { second } from "../../lib/language";
 import { useId, useState } from "react";
 import { type FigureBlock, type Pack, type Support } from "../../lib/pack";
 import { Figure } from "../../figures/Figure";
@@ -17,7 +18,7 @@ export function FigureRow({ pack, block, support, found }: { pack: Pack; block: 
         <div className="figure-head">
           <h3 id={`${id}-title`}>
             <span lang="en">{block.title.en}</span>
-            {support > 0 && block.title.te && <span lang="te">{block.title.te}</span>}
+            {support > 0 && block.title.te && <span lang={second()}>{block.title.te}</span>}
           </h3>
         </div>
         <div lang="en">
@@ -25,7 +26,7 @@ export function FigureRow({ pack, block, support, found }: { pack: Pack; block: 
         </div>
         <figcaption>
           <p lang="en">{block.caption.en}</p>
-          {support >= 2 && block.caption.te && <p lang="te">{block.caption.te}</p>}
+          {support >= 2 && block.caption.te && <p lang={second()}>{block.caption.te}</p>}
           {block.description.en && (
             <div className="figure-words">
               <button type="button" className="link" aria-expanded={open} aria-controls={`${id}-text`} onClick={() => setOpen(!open)}>

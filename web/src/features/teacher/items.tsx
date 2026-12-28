@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { plain, sentences } from "../../lib/marks";
-import type { Doubt, FigureBlock, Pack, Question, Term, TextBlock } from "../../lib/pack";
+import type { Doubt, FigureBlock, Pack, Question, Story, Term, TextBlock } from "../../lib/pack";
 import { Icon } from "../../ui/icons";
 
 export interface ItemProps {
@@ -103,7 +103,7 @@ export function ParagraphItem({ block, ...item }: ItemProps & { block: TextBlock
 }
 
 export function FigureItem({ block, ...item }: ItemProps & { block: FigureBlock }) {
-  const { value, set, changed } = useDraft({ title: block.title, caption: block.caption, description: block.description });
+  const { value, set, changed } = useDraft({ title: block.title, caption: block.caption, description: block.description, brief: block.brief ?? { en: "", te: "" }, tactile: block.tactile ?? "" });
   return (
     <Item
       {...item}
@@ -121,6 +121,9 @@ export function FigureItem({ block, ...item }: ItemProps & { block: FigureBlock 
       }
       onSave={() => item.onSave(value)}
     >
+      <Text label="One sentence: what the figure shows" lang="en" value={value.brief.en} onChange={(en) => set({ brief: { ...value.brief, en } })} />
+      <Text label="The same sentence in Telugu" lang="te" value={value.brief.te} onChange={(te) => set({ brief: { ...value.brief, te } })} />
+      <Text label="How to make it to be felt by hand (a hint for teachers)" lang="en" rows={2} value={value.tactile} onChange={(tactile) => set({ tactile })} />
       <Text label="Description for someone who cannot see it" lang="en" rows={3} value={value.description.en} onChange={(en) => set({ description: { ...value.description, en } })} />
       <Text label="The same in Telugu" lang="te" rows={3} value={value.description.te} onChange={(te) => set({ description: { ...value.description, te } })} />
       <Text label="Telugu caption" lang="te" value={value.caption.te} onChange={(te) => set({ caption: { ...value.caption, te } })} />
@@ -212,6 +215,26 @@ export function TermItem({ term, ...item }: ItemProps & { term: Term }) {
     >
       <Text label="Telugu word" lang="te" rows={1} value={value.te} onChange={(te) => set({ te })} />
       <Text label="Meaning in Telugu" lang="te" value={value.meaning_te} onChange={(meaning_te) => set({ meaning_te })} />
+    </Item>
+  );
+}
+
+export function StoryItem({ story, ...item }: ItemProps & { story: Story }) {
+  const { value, set, changed } = useDraft({ lines: story.lines });
+  return (
+    <Item
+      {...item}
+      changed={changed}
+      source={
+        <p>
+          <b>
+            <span aria-hidden="true">{story.face}</span> Level {story.level}: {["letters", "words", "sentences", "a story"][story.level - 1]}
+          </b>
+        </p>
+      }
+      onSave={() => item.onSave({ lines: value.lines.map((l) => l.trim()).filter(Boolean) })}
+    >
+      <Text label={`Lines for level ${story.level}, one on each row (${story.id})`} lang="te" rows={4} value={value.lines.join("\n")} onChange={(text) => set({ lines: text.split("\n") })} />
     </Item>
   );
 }

@@ -1,3 +1,4 @@
+import { languageOf, second } from "./language";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "./pack";
 import { stop as stopSpeaking } from "./speech";
@@ -53,7 +54,7 @@ export function useListener(onHeard: (text: string) => void) {
     setInterim("");
   }, []);
 
-  const start = useCallback((lang: Lang) => {
+  const start = useCallback((lang: Lang, tag?: string) => {
     const Class = recogniserClass();
     setInterim("");
     if (!Class) return setProblem("unsupported");
@@ -61,7 +62,7 @@ export function useListener(onHeard: (text: string) => void) {
     setProblem(null);
     stopSpeaking();
     const recogniser = new Class();
-    recogniser.lang = lang === "te" ? "te-IN" : "en-IN";
+    recogniser.lang = tag ?? (lang === "te" ? languageOf(second()).tag : "en-IN");
     recogniser.interimResults = true;
     recogniser.maxAlternatives = 1;
     recogniser.continuous = false;
