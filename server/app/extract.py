@@ -1,0 +1,403 @@
+"""Turn a PDF or a photo into sections, paragraphs, figures and page numbers.
+
+There is no AI in this file. Every word a student later sees as "Original" is a
+word that was on the page, which is what lets Bridge quote a page number.
+"""
+
+from __future__ import annotations
+
+import io
+import itertools
+import re
+import statistics
+import threading
+from collections import Counter
+from dataclasses import dataclass, field
+from typing import Any, Literal
+
+import pdfplumber
+import pypdfium2 as pdfium
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+#: PDFium is not safe to use from two threads at once.
+PDFIUM = threading.Lock()
+CAPTION = re.compile(r"^\s*(fig(ure)?|table|chart|diagram)\b[\s.:]*\d*(\.\d+)*", re.IGNORECASE)
+ENDS = re.compile(r"[.!?:;”\"')\]]\s*$")
+NUMBERED = re.compile(r"^\s*(\d{1,2}(\.\d{1,2})*)[.)]?\s+[A-Z]")
+
+
+class CannotRead(Exception):
+    """Something the person who uploaded the file can act on."""
+
+
+@dataclass
+class Item:
+    kind: Literal["heading", "para", "figure"]
+    page: int
+    text: str = ""
+    image: bytes | None = None
+
+
+@dataclass
+class Chapter:
+    title: str
+    pages: int
+    items: list[Item] = field(default_factory=list)
+
+
+@dataclass
+class _Line:
+    text: str
+    size: float
+    bold: bool
+    x0: float
+    x1: float
+    top: float
+    bottom: float
+    page: int
+    column: int = 0
+
+
+def read_file(data: bytes, max_pages: int) -> Chapter:
+    if data[:5] == b"%PDF-" or b"%PDF-" in data[:1024]:
+        return read_pdf(data, max_pages)
+    return read_photo(data)
+
+
+# --- PDF -----------------------------------------------------------------
+
+
+def read_pdf(data: bytes, max_pages: int) -> Chapter:
+    try:
+        book = pdfplumber.open(io.BytesIO(data))
+        count = len(book.pages)
+    except Exception as error:
+        if "assword" in f"{type(error).__name__} {error!r}":
+            raise CannotRead("This PDF is locked with a password. Save a copy without the password and try again.") from error
+        raise CannotRead("This PDF is damaged and could not be opened. Download it again and retry.") from error
+    with book:
+        if count == 0:
+            raise CannotRead("This PDF has no pages.")
+        if count > max_pages:
+            raise CannotRead(f"This PDF has {count} pages. Add one chapter at a time, up to {max_pages} pages.")
+        lines: list[_Line] = []
+        figures: list[Item] = []
+        for number, page in enumerate(book.pages, 1):
+            lines += _lines(page, number)
+            figures += _pictures(page, number, data)
+            page.close()
+    if sum(len(line.text) for line in lines) < 60 * count:
+        return _scanned(data, count)
+    return _build(_drop_repeats(lines, count), figures, count)
+
+
+def _lines(page: Any, number: int) -> list[_Line]:
+    words = page.extract_words(extra_attrs=["size", "fontname"], use_text_flow=False, keep_blank_chars=False)
+    if not words:
+        return []
+    split = _gutter(words, float(page.width))
+    out: list[_Line] = []
+    for column in (0, 1) if split else (0,):
+        mine = [w for w in words if not split or (w["x0"] >= split) == bool(column)]
+        mine.sort(key=lambda w: (round(w["bottom"]), w["x0"]))
+        row: list[dict[str, Any]] = []
+        for word in [*mine, None]:
+            if word is not None and row and abs(word["bottom"] - row[-1]["bottom"]) <= max(3.0, row[-1]["size"] * 0.35):
+                row.append(word)
+                continue
+            if row:
+                row.sort(key=lambda w: w["x0"])
+                out.append(
+                    _Line(
+                        text=" ".join(w["text"] for w in row),
+                        size=round(statistics.median(w["size"] for w in row), 1),
+                        bold=sum("bold" in w["fontname"].lower() or "black" in w["fontname"].lower() for w in row) * 2 > len(row),
+                        x0=row[0]["x0"],
+                        x1=row[-1]["x1"],
+                        top=min(w["top"] for w in row),
+                        bottom=max(w["bottom"] for w in row),
+                        page=number,
+                        column=column,
+                    )
+                )
+            row = [word] if word is not None else []
+    return out
+
+
+def _gutter(words: list[dict[str, Any]], width: float) -> float | None:
+    """Find the empty strip between two columns, if the page has one."""
+    if len(words) < 80:
+        return None
+    middle = list(range(int(width * 0.42), int(width * 0.58), 2))
+    crossing = {x: sum(w["x0"] < x < w["x1"] for w in words) for x in middle}
+    best = min(crossing, key=lambda x: (crossing[x], abs(x - width / 2)))
+    left = sum(w["x1"] <= best for w in words)
+    right = sum(w["x0"] >= best for w in words)
+    clear = crossing[best] <= len(words) * 0.01
+    return float(best) if clear and min(left, right) > len(words) * 0.25 else None
+
+
+def _drop_repeats(lines: list[_Line], pages: int) -> list[_Line]:
+    """Remove running headers, footers and page numbers."""
+
+    def shape(line: _Line) -> tuple[str, int]:
+        return re.sub(r"\d+", "#", line.text.strip().lower()), round(line.top / 12)
+
+    seen: dict[tuple[str, int], set[int]] = {}
+    for line in lines:
+        seen.setdefault(shape(line), set()).add(line.page)
+    keep = []
+    for line in lines:
+        repeated = pages >= 3 and len(seen[shape(line)]) >= max(3, pages // 2)
+        if repeated or re.fullmatch(r"\W*(page\s*)?\d{1,4}\W*", line.text.strip(), re.IGNORECASE):
+            continue
+        keep.append(line)
+    return keep
+
+
+def _pictures(page: Any, number: int, data: bytes) -> list[Item]:
+    area = float(page.width) * float(page.height)
+    boxes = []
+    for image in page.images:
+        x0, top, x1, bottom = (max(0.0, float(image[k])) for k in ("x0", "top", "x1", "bottom"))
+        x1, bottom = min(x1, float(page.width)), min(bottom, float(page.height))
+        size = (x1 - x0) * (bottom - top)
+        if x1 - x0 > 60 and bottom - top > 50 and area * 0.012 < size < area * 0.8:
+            boxes.append((x0, top, x1, bottom))
+    if not boxes:
+        return []
+    with PDFIUM:
+        document = pdfium.PdfDocument(data)
+        try:
+            sheet = document[number - 1].render(scale=2).to_pil().convert("RGB")
+        finally:
+            document.close()
+    items = []
+    for x0, top, x1, bottom in boxes[:6]:
+        crop = sheet.crop((int(x0 * 2), int(top * 2), int(x1 * 2), int(bottom * 2)))
+        items.append(Item("figure", number, text=f"{top}", image=_webp(crop)))
+    return items
+
+
+def _webp(image: Image.Image) -> bytes:
+    image.thumbnail((1200, 1200))
+    out = io.BytesIO()
+    image.save(out, "WEBP", quality=80)
+    return out.getvalue()
+
+
+def _build(lines: list[_Line], figures: list[Item], pages: int) -> Chapter:
+    if not lines:
+        raise CannotRead("We found no readable text in this file.")
+    weight: Counter[float] = Counter()
+    for line in lines:
+        weight[line.size] += len(line.text)
+    body = weight.most_common(1)[0][0]
+    gaps = [
+        b.top - a.bottom
+        for a, b in itertools.pairwise(lines)
+        if a.page == b.page and a.column == b.column and a.size == b.size == body and 0 <= b.top - a.bottom < body * 3
+    ]
+    usual = statistics.median(gaps) if gaps else body * 0.3
+
+    def is_heading(line: _Line) -> bool:
+        text = line.text.strip()
+        if len(text) > 90 or len(text) < 3 or not re.search(r"[A-Za-z]{3}", text) or CAPTION.match(text) or "=" in text:
+            return False
+        if line.size >= body * 1.14:
+            return True
+        return line.bold and len(text) < 70 and not text.endswith((".", ",", ";")) and (NUMBERED.match(text) is not None or text[0].isupper())
+
+    items: list[Item] = []
+    sizes: list[float] = []
+    current: list[_Line] = []
+
+    def close() -> None:
+        if current:
+            text = _join([line.text for line in current])
+            if re.search(r"[A-Za-z]{2}", text):
+                items.append(Item("para", current[0].page, text))
+                sizes.append(current[0].top)
+            current.clear()
+
+    previous: _Line | None = None
+    heading: _Line | None = None
+    for line in lines:
+        if is_heading(line):
+            near = heading and previous is heading and line.page == heading.page and abs(line.size - heading.size) < 0.6
+            if near and items and items[-1].kind == "heading" and heading and line.top - heading.bottom < line.size:
+                items[-1].text += " " + line.text.strip()
+            else:
+                close()
+                items.append(Item("heading", line.page, line.text.strip()))
+                sizes.append(line.size)
+            heading = previous = line
+            continue
+        moved = previous is not None and (line.page != previous.page or line.column != previous.column)
+        new = bool(current) and (
+            (moved and ENDS.search(current[-1].text) is not None)
+            or (
+                not moved
+                and previous is not None
+                and (
+                    line.top - previous.bottom > usual + body * 0.42
+                    or (line.x0 - min(entry.x0 for entry in current) > body * 0.9 and ENDS.search(previous.text) is not None)
+                    or CAPTION.match(line.text) is not None
+                    or abs(line.size - previous.size) > body * 0.12
+                )
+            )
+        )
+        if new:
+            close()
+        current.append(line)
+        previous = line
+    close()
+
+    title = _title(items, sizes)
+    merged = _place_figures(items, figures)
+    if not any(item.kind == "para" for item in merged):
+        raise CannotRead("We found headings but no paragraphs in this file.")
+    return Chapter(title, pages, merged)
+
+
+def _title(items: list[Item], sizes: list[float]) -> str:
+    """The largest heading near the front is the chapter's name, and is not a section."""
+    front = [(size, -i) for i, (item, size) in enumerate(zip(items, sizes, strict=False)) if item.kind == "heading" and item.page <= 2]
+    if not front:
+        return ""
+    size, index = max(front)
+    others = [s for s, i in front if i != index]
+    if others and size < max(others) * 1.12:
+        return ""
+    return items.pop(-index).text
+
+
+def _join(parts: list[str]) -> str:
+    text = ""
+    for part in parts:
+        part = part.strip()
+        if text.endswith("-") and part[:1].islower():
+            text = text[:-1] + part
+        else:
+            text = f"{text} {part}" if text else part
+    for wrong, right in {"ﬁ": "fi", "ﬂ": "fl", "ﬀ": "ff", "ﬃ": "ffi", "ﬄ": "ffl", "\u00ad": "", "\u00a0": " "}.items():
+        text = text.replace(wrong, right)
+    text = re.sub(r"\(cid:\d+\)", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _place_figures(items: list[Item], figures: list[Item]) -> list[Item]:
+    """Give each picture the caption from its page, and put it after the text it follows."""
+    out = list(items)
+    for picture in figures:
+        captions = [i for i in out if i.kind == "para" and i.page == picture.page and CAPTION.match(i.text) and i.text]
+        caption = ""
+        if captions:
+            caption = captions[0].text
+            out.remove(captions[0])
+        after = max((n for n, item in enumerate(out) if item.page <= picture.page), default=-1)
+        out.insert(after + 1, Item("figure", picture.page, caption, picture.image))
+    return out
+
+
+# --- Photos and scans ----------------------------------------------------
+
+
+def can_ocr() -> bool:
+    import pytesseract
+
+    try:
+        pytesseract.get_tesseract_version()
+    except (pytesseract.TesseractNotFoundError, OSError):
+        return False
+    return True
+
+
+def read_photo(data: bytes) -> Chapter:
+    Image.MAX_IMAGE_PIXELS = 60_000_000
+    try:
+        image: Image.Image = Image.open(io.BytesIO(data))
+        image.load()
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError, ValueError) as error:
+        raise CannotRead("Bridge reads PDF, JPG, PNG and WebP files. This file is something else, or it is damaged.") from error
+    image = ImageOps.exif_transpose(image).convert("L")
+    return _from_pages([image])
+
+
+def _scanned(data: bytes, count: int) -> Chapter:
+    if not can_ocr():
+        raise CannotRead("This PDF is made of pictures of pages. Reading those needs Tesseract, which is not installed here.")
+    if count > 15:
+        raise CannotRead("This PDF is made of pictures of pages. Add up to 15 such pages at a time.")
+    with PDFIUM:
+        document = pdfium.PdfDocument(data)
+        try:
+            pages = [page.render(scale=2.6).to_pil().convert("L") for page in document]
+        finally:
+            document.close()
+    return _from_pages(pages)
+
+
+def _from_pages(pages: list[Image.Image]) -> Chapter:
+    import pytesseract
+
+    if not can_ocr():
+        raise CannotRead("Reading a photo needs Tesseract, which is not installed here. A PDF will work.")
+    lines: list[_Line] = []
+    for number, page in enumerate(pages, 1):
+        page.thumbnail((2600, 3400))
+        page = ImageOps.autocontrast(page)
+        try:
+            table = pytesseract.image_to_data(page, lang="eng", output_type=pytesseract.Output.DICT, timeout=60)
+        except RuntimeError as error:
+            raise CannotRead("Reading this photo took too long. Try a clearer or smaller photo.") from error
+        rows: dict[tuple[int, int, int], list[int]] = {}
+        for i, word in enumerate(table["text"]):
+            if word.strip() and float(table["conf"][i]) > 35:
+                rows.setdefault((table["block_num"][i], table["par_num"][i], table["line_num"][i]), []).append(i)
+        block = None
+        for (b, p, _), row in rows.items():
+            tops = [table["top"][i] for i in row]
+            ends = [table["top"][i] + table["height"][i] for i in row]
+            height = statistics.median(table["height"][i] for i in row)
+            # Tesseract already knows where paragraphs end, so say so with a gap.
+            shift = 0 if block in (None, (b, p)) else 1
+            block = (b, p)
+            lines.append(
+                _Line(
+                    " ".join(table["text"][i] for i in row),
+                    float(height),
+                    False,
+                    float(table["left"][row[0]]),
+                    float(table["left"][row[-1]] + table["width"][row[-1]]),
+                    float(min(tops)) + shift * 1e-3,
+                    float(max(ends)),
+                    number,
+                    b * 100 + p,
+                )
+            )
+    if sum(len(line.text) for line in lines) < 40:
+        raise CannotRead("We could not find printed English text in this photo. Take it straight on, in good light, and fill the frame.")
+    return _group_ocr(lines, len(pages))
+
+
+def _group_ocr(lines: list[_Line], pages: int) -> Chapter:
+    body = statistics.median(line.size for line in lines if len(line.text) > 25) if any(len(line.text) > 25 for line in lines) else 20.0
+    items: list[Item] = []
+    group: list[_Line] = []
+    for line in [*lines, None]:
+        if line is not None and group and (line.page, line.column) == (group[-1].page, group[-1].column):
+            group.append(line)
+            continue
+        if group:
+            text = _join([entry.text for entry in group])
+            big = statistics.median(entry.size for entry in group) > body * 1.25
+            if big and len(text) < 90:
+                items.append(Item("heading", group[0].page, text))
+            elif len(re.findall(r"[A-Za-z]{2,}", text)) >= 4:
+                items.append(Item("para", group[0].page, text))
+        group = [line] if line is not None else []
+    if not any(item.kind == "para" for item in items):
+        raise CannotRead("We could not find a full paragraph in this photo. Try a sharper photo of the whole page.")
+    title = items.pop(0).text if items[0].kind == "heading" else ""
+    return Chapter(title, pages, items)

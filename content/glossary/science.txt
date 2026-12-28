@@ -1,0 +1,110 @@
+# Class 6 to 10 science words. One word per line:
+# English | English word in Telugu letters | Telugu word | how the Telugu word sounds | meaning in Telugu | meaning in simple English
+# Written with AI. A Telugu science teacher should check this list before a school uses it.
+acceleration | యాక్సిలరేషన్ | త్వరణం | tvaranam | వేగం ఎంత త్వరగా మారుతుందో చెప్పే కొలత. | How quickly speed or direction changes.
+acid | యాసిడ్ | ఆమ్లం | aamlam | పుల్లని రుచి ఉండి, నీలి లిట్మస్‌ను ఎర్రగా మార్చే పదార్థం. | A sour substance that turns blue litmus red.
+adaptation | అడాప్టేషన్ | అనుకూలనం | anukoolanam | ఒక జీవి తన పరిసరాల్లో బతకడానికి సహాయపడే లక్షణం. | A feature that helps a living thing survive where it lives.
+alloy | అల్లాయ్ | మిశ్రమ లోహం | mishrama loham | రెండు లేదా ఎక్కువ లోహాల మిశ్రమం. | A mixture of two or more metals.
+atom | ఆటమ్ | పరమాణువు | paramaanuvu | మూలకంలో అతి చిన్న కణం. | The smallest particle of an element.
+atomic number | అటామిక్ నంబర్ | పరమాణు సంఖ్య | paramaanu sankhya | పరమాణువులో ఉన్న ప్రోటాన్ల సంఖ్య. | The number of protons in an atom.
+bacteria | బ్యాక్టీరియా | బ్యాక్టీరియా | bacteria | కంటికి కనిపించని ఒకే కణం ఉన్న జీవులు. | Tiny living things made of a single cell.
+base | బేస్ | క్షారం | kshaaram | చేదుగా, జారుడుగా ఉండి, ఎర్ర లిట్మస్‌ను నీలంగా మార్చే పదార్థం. | A bitter, slippery substance that turns red litmus blue.
+boiling point | బాయిలింగ్ పాయింట్ | మరుగు స్థానం | marugu sthaanam | ద్రవం మరిగి ఆవిరిగా మారే ఉష్ణోగ్రత. | The temperature at which a liquid boils.
+buoyancy | బాయెన్సీ | ఉత్ప్లవనం | utplavanam | ద్రవం ఒక వస్తువును పైకి తోసే బలం. | The upward push of a liquid on an object.
+carbon dioxide | కార్బన్ డయాక్సైడ్ | కార్బన్ డయాక్సైడ్ | carbon dioxide | మనం ఊపిరి వదిలినప్పుడు బయటకు వచ్చే వాయువు. | The gas we breathe out.
+catalyst | కేటలిస్ట్ | ఉత్ప్రేరకం | utprerakam | తాను మారకుండా చర్య వేగాన్ని మార్చే పదార్థం. | A substance that changes the speed of a reaction without being used up.
+cell | సెల్ | కణం | kanam | జీవుల శరీరాన్ని నిర్మించే అతి చిన్న భాగం. | The smallest unit that living things are built from.
+cell membrane | సెల్ మెంబ్రేన్ | కణ త్వచం | kana tvacham | కణం చుట్టూ ఉండే పలుచని పొర. ఏది లోపలికి రావాలో ఇది నియంత్రిస్తుంది. | The thin layer around a cell that controls what goes in and out.
+cell wall | సెల్ వాల్ | కణ కవచం | kana kavacham | మొక్కల కణాల చుట్టూ ఉండే గట్టి పొర. | The stiff outer layer of a plant cell.
+centripetal force | సెంట్రిపెటల్ ఫోర్స్ | అభికేంద్ర బలం | abhikendra balam | వృత్తంలో తిరిగే వస్తువును కేంద్రం వైపు లాగే బలం. | The force that pulls a circling object towards the centre.
+chemical reaction | కెమికల్ రియాక్షన్ | రసాయన చర్య | rasaayana charya | పదార్థాలు కలిసి కొత్త పదార్థాలుగా మారడం. | A change that makes new substances.
+chlorophyll | క్లోరోఫిల్ | పత్రహరితం | patraharitam | ఆకులకు ఆకుపచ్చ రంగునిచ్చి, సూర్యకాంతిని పట్టుకునే పదార్థం. | The green substance in leaves that takes in sunlight.
+chloroplast | క్లోరోప్లాస్ట్ | హరితరేణువు | haritarenuvu | మొక్క కణంలో ఆహారం తయారయ్యే భాగం. | The part of a plant cell where food is made.
+chromosome | క్రోమోజోమ్ | క్రోమోజోమ్ | chromosome | తల్లిదండ్రుల లక్షణాల సమాచారం ఉండే దారం లాంటి భాగం. | A thread in the nucleus that carries inherited information.
+circuit | సర్క్యూట్ | వలయం | valayam | విద్యుత్ ప్రవహించే పూర్తి దారి. | A complete path that electricity flows around.
+colloid | కొల్లాయిడ్ | కాంజికాభ కణద్రవణం | kaanjikaabha kanadravanam | చిన్న కణాలు కింద చేరకుండా వ్యాపించి ఉన్న మిశ్రమం. ఉదాహరణకు పాలు. | A mixture with tiny spread-out particles that do not settle, such as milk.
+compound | కాంపౌండ్ | సమ్మేళనం | sammelanam | రెండు లేదా ఎక్కువ మూలకాలు రసాయనికంగా కలిసిన పదార్థం. | A substance made of two or more elements joined together.
+concentration | కాన్సంట్రేషన్ | గాఢత | gaadhata | ద్రావణంలో కరిగిన పదార్థం ఎంత ఉందో చెప్పేది. | How much of a substance is dissolved in a solution.
+condensation | కండెన్సేషన్ | సాంద్రీకరణం | saandreekaranam | ఆవిరి చల్లబడి ద్రవంగా మారడం. | When a gas cools and becomes a liquid.
+conductor | కండక్టర్ | వాహకం | vaahakam | విద్యుత్ లేదా వేడి సులభంగా వెళ్లే పదార్థం. | A material that lets electricity or heat pass easily.
+cytoplasm | సైటోప్లాజం | కణద్రవ్యం | kanadravyam | కణం లోపల ఉండే జిగురు లాంటి ద్రవం. | The jelly-like fluid inside a cell.
+density | డెన్సిటీ | సాంద్రత | saandrata | ఒక ఘనపరిమాణంలో ఎంత ద్రవ్యరాశి ఉందో చెప్పే కొలత. | How much mass is packed into a certain volume.
+diffusion | డిఫ్యూజన్ | వ్యాపనం | vyaapanam | కణాలు ఎక్కువ ఉన్న చోటు నుండి తక్కువ ఉన్న చోటుకు వ్యాపించడం. | When particles spread from where there are many to where there are few.
+displacement | డిస్‌ప్లేస్‌మెంట్ | స్థానభ్రంశం | sthaanabhramsham | మొదలైన చోటు నుండి ముగిసిన చోటుకు ఉన్న నేరు దూరం. | The straight-line distance from start to finish, with its direction.
+distance | డిస్టెన్స్ | దూరం | dooram | ప్రయాణించిన మొత్తం దారి పొడవు. | The total length of the path travelled.
+distillation | డిస్టిలేషన్ | స్వేదనం | svedanam | ద్రవాన్ని మరిగించి, ఆవిరిని చల్లబరిచి వేరు చేయడం. | Separating liquids by boiling and then cooling the vapour.
+DNA | డీఎన్ఏ | డీఎన్ఏ | DNA | జీవుల లక్షణాల సమాచారాన్ని మోసే అణువు. | The molecule that carries the instructions for a living thing.
+ecosystem | ఎకోసిస్టమ్ | ఆవరణ వ్యవస్థ | aavarana vyavastha | ఒక చోట ఉన్న జీవులు, వాటి పరిసరాలు కలిసి ఉన్న వ్యవస్థ. | All the living things in a place together with their surroundings.
+electric current | ఎలక్ట్రిక్ కరెంట్ | విద్యుత్ ప్రవాహం | vidyut pravaaham | విద్యుత్ ఆవేశాలు ప్రవహించడం. | The flow of electric charge.
+electron | ఎలక్ట్రాన్ | ఎలక్ట్రాన్ | electron | పరమాణువులో ఉండే రుణావేశ కణం. | A particle with a negative charge in an atom.
+element | ఎలిమెంట్ | మూలకం | moolakam | ఒకే రకమైన పరమాణువులు ఉన్న పదార్థం. | A substance made of only one kind of atom.
+endoplasmic reticulum | ఎండోప్లాస్మిక్ రెటిక్యులం | అంతర్జీవ ద్రవ్యజాలం | antarjeeva dravyajaalam | కణం లోపల పదార్థాలను తీసుకెళ్లే గొట్టాల వల. | A network of tubes that carries material inside a cell.
+enzyme | ఎంజైమ్ | ఎంజైమ్ | enzyme | శరీరంలో చర్యల వేగాన్ని పెంచే పదార్థం. | A substance that speeds up reactions in the body.
+equilibrium | ఈక్విలిబ్రియం | సమతాస్థితి | samataasthiti | బలాలు సమానంగా ఉండి ఏ మార్పూ లేని స్థితి. | A balanced state in which nothing changes.
+evaporation | ఎవాపరేషన్ | బాష్పీభవనం | baashpeebhavanam | ద్రవం ఉపరితలం నుండి ఆవిరిగా మారడం. | When a liquid slowly turns into gas at its surface.
+filtration | ఫిల్ట్రేషన్ | వడపోత | vadapota | జల్లెడ లాంటి కాగితంతో ఘన పదార్థాన్ని ద్రవం నుండి వేరు చేయడం. | Separating a solid from a liquid by passing it through a filter.
+force | ఫోర్స్ | బలం | balam | ఒక వస్తువును తోసే లేదా లాగే చర్య. | A push or a pull.
+freezing point | ఫ్రీజింగ్ పాయింట్ | ఘనీభవన స్థానం | ghaneebhavana sthaanam | ద్రవం గడ్డకట్టే ఉష్ణోగ్రత. | The temperature at which a liquid becomes solid.
+friction | ఫ్రిక్షన్ | ఘర్షణ | gharshana | రెండు ఉపరితలాలు తాకినప్పుడు కదలికను ఆపే బలం. | The force that slows things that rub together.
+gas | గ్యాస్ | వాయువు | vaayuvu | స్థిరమైన ఆకారం, పరిమాణం లేని పదార్థ స్థితి. | A state of matter with no fixed shape or volume.
+gene | జీన్ | జన్యువు | janyuvu | ఒక లక్షణాన్ని నిర్ణయించే DNA భాగం. | A piece of DNA that decides one feature.
+Golgi apparatus | గాల్జీ ఆపరేటస్ | గాల్జీ సంక్లిష్టం | Golgi sanklishtam | కణంలో తయారైన పదార్థాలను సర్ది బయటకు పంపే భాగం. | The part of a cell that packs and sends out materials.
+gravitation | గ్రావిటేషన్ | గురుత్వాకర్షణ | gurutvaakarshana | ద్రవ్యరాశి ఉన్న రెండు వస్తువుల మధ్య ఉండే ఆకర్షణ. | The pull between any two objects that have mass.
+gravity | గ్రావిటీ | గురుత్వ బలం | gurutva balam | భూమి వస్తువులను తన వైపు లాగే బలం. | The force that pulls things towards the Earth.
+habitat | హ్యాబిటాట్ | ఆవాసం | aavaasam | ఒక జీవి నివసించే చోటు. | The place where a living thing lives.
+heat | హీట్ | ఉష్ణం | ushnam | వేడి వస్తువు నుండి చల్లని వస్తువుకు వెళ్లే శక్తి. | Energy that moves from a hot object to a cold one.
+inertia | ఇనర్షియా | జడత్వం | jadatvam | ఒక వస్తువు తన స్థితిని మార్చుకోకుండా ఉండే స్వభావం. | The tendency of an object to keep doing what it is doing.
+insulator | ఇన్సులేటర్ | అవాహకం | avaahakam | విద్యుత్ లేదా వేడిని వెళ్లనివ్వని పదార్థం. | A material that does not let electricity or heat pass easily.
+ion | అయాన్ | అయాన్ | ion | విద్యుత్ ఆవేశం ఉన్న పరమాణువు. | An atom that has gained or lost electrons.
+isotope | ఐసోటోప్ | ఐసోటోప్ | isotope | ఒకే ప్రోటాన్లు, వేరు సంఖ్యలో న్యూట్రాన్లు ఉన్న పరమాణువులు. | Atoms of one element with different numbers of neutrons.
+kinetic energy | కైనెటిక్ ఎనర్జీ | గతిశక్తి | gatishakti | కదలిక వల్ల వస్తువుకు ఉండే శక్తి. | The energy an object has because it is moving.
+lens | లెన్స్ | కటకం | katakam | కాంతిని వంచే వంపు ఉన్న గాజు. | A curved piece of glass that bends light.
+liquid | లిక్విడ్ | ద్రవం | dravam | స్థిరమైన పరిమాణం ఉండి, పాత్ర ఆకారం పొందే పదార్థ స్థితి. | A state of matter that flows and takes the shape of its container.
+lysosome | లైసోజోమ్ | లైసోజోమ్ | lysosome | కణంలో పనికిరాని పదార్థాలను తొలగించే భాగం. | The part of a cell that breaks down waste.
+magnet | మాగ్నెట్ | అయస్కాంతం | ayaskaantam | ఇనుమును ఆకర్షించే వస్తువు. | An object that attracts iron.
+mass | మాస్ | ద్రవ్యరాశి | dravyaraashi | ఒక వస్తువులో ఉన్న పదార్థం పరిమాణం. | How much matter there is in an object.
+matter | మ్యాటర్ | పదార్థం | padaartham | చోటును ఆక్రమించి, ద్రవ్యరాశి ఉన్న ఏదైనా. | Anything that takes up space and has mass.
+melting point | మెల్టింగ్ పాయింట్ | ద్రవీభవన స్థానం | draveebhavana sthaanam | ఘన పదార్థం కరిగి ద్రవంగా మారే ఉష్ణోగ్రత. | The temperature at which a solid melts.
+metal | మెటల్ | లోహం | loham | మెరిసే, విద్యుత్‌ను ప్రవహింపజేసే పదార్థం. | A shiny material that conducts electricity.
+microscope | మైక్రోస్కోప్ | సూక్ష్మదర్శిని | sookshmadarshini | చాలా చిన్న వస్తువులను పెద్దగా చూపించే పరికరం. | A tool that makes tiny things look bigger.
+mitochondria | మైటోకాండ్రియా | మైటోకాండ్రియా | mitochondria | కణానికి శక్తిని అందించే భాగాలు. | The parts of a cell that release energy.
+mixture | మిక్స్చర్ | మిశ్రమం | mishramam | రసాయనికంగా కలవకుండా ఉన్న పదార్థాల కలయిక. | Substances put together without a chemical change.
+molecule | మాలిక్యూల్ | అణువు | anuvu | రెండు లేదా ఎక్కువ పరమాణువులు కలిసి ఉన్న కణం. | Two or more atoms joined together.
+momentum | మొమెంటమ్ | ద్రవ్యవేగం | dravyavegam | ద్రవ్యరాశిని వేగంతో గుణిస్తే వచ్చేది. | Mass multiplied by velocity.
+motion | మోషన్ | చలనం | chalanam | సమయంతో పాటు స్థానం మారడం. | A change of position with time.
+neutron | న్యూట్రాన్ | న్యూట్రాన్ | neutron | పరమాణు కేంద్రకంలో ఉండే, ఆవేశం లేని కణం. | A particle with no charge in the nucleus of an atom.
+nucleus | న్యూక్లియస్ | కేంద్రకం | kendrakam | కణం లేదా పరమాణువు మధ్యలో ఉండే ముఖ్య భాగం. | The central part of a cell or an atom.
+nutrient | న్యూట్రియంట్ | పోషకం | poshakam | పెరగడానికి, ఆరోగ్యంగా ఉండటానికి కావలసిన పదార్థం. | A substance needed to grow and stay healthy.
+orbit | ఆర్బిట్ | కక్ష్య | kakshya | ఒక వస్తువు మరో దాని చుట్టూ తిరిగే దారి. | The path of one object around another.
+organ | ఆర్గన్ | అవయవం | avayavam | ఒక ప్రత్యేక పని చేసే శరీర భాగం. | A body part that does a special job.
+osmosis | ఆస్మోసిస్ | ద్రవాభిసరణం | dravaabhisaranam | పలుచని పొర గుండా నీరు ఎక్కువ ఉన్న వైపు నుండి తక్కువ ఉన్న వైపు వెళ్లడం. | The movement of water through a thin membrane.
+oxygen | ఆక్సిజన్ | ఆక్సిజన్ | oxygen | మనం బతకడానికి పీల్చే వాయువు. | The gas we need to breathe.
+photosynthesis | ఫోటోసింథసిస్ | కిరణజన్య సంయోగక్రియ | kiranajanya samyogakriya | మొక్కలు సూర్యకాంతితో ఆహారం తయారు చేసుకోవడం. | How plants use sunlight to make food.
+plasma membrane | ప్లాస్మా మెంబ్రేన్ | ప్లాస్మా పొర | plasma pora | కణం బయటి పలుచని పొర. | The thin outer layer of a cell.
+pollution | పొల్యూషన్ | కాలుష్యం | kaalushyam | గాలి, నీరు, నేల పాడవడం. | Harmful things in the air, water or soil.
+potential energy | పొటెన్షియల్ ఎనర్జీ | స్థితిశక్తి | sthitishakti | స్థానం వల్ల వస్తువుకు ఉండే శక్తి. | The energy an object has because of its position.
+power | పవర్ | సామర్థ్యం | saamarthyam | ఒక సెకనులో జరిగే పని. | How much work is done each second.
+protein | ప్రోటీన్ | మాంసకృత్తులు | maamsakruttulu | శరీరం పెరగడానికి కావలసిన పోషకం. | A nutrient the body uses to grow and repair.
+proton | ప్రోటాన్ | ప్రోటాన్ | proton | పరమాణు కేంద్రకంలో ఉండే ధనావేశ కణం. | A particle with a positive charge in the nucleus of an atom.
+refraction | రిఫ్రాక్షన్ | వక్రీభవనం | vakreebhavanam | కాంతి ఒక పదార్థం నుండి మరో దానిలోకి వెళ్లేటప్పుడు వంగడం. | The bending of light when it passes into another material.
+resistance | రెసిస్టెన్స్ | నిరోధం | nirodham | విద్యుత్ ప్రవాహాన్ని అడ్డుకునే గుణం. | How strongly a material opposes electric current.
+respiration | రెస్పిరేషన్ | శ్వాసక్రియ | shvaasakriya | ఆహారం నుండి శక్తిని విడుదల చేయడం. | How living things release energy from food.
+ribosome | రైబోసోమ్ | రైబోసోమ్ | ribosome | కణంలో ప్రోటీన్లు తయారయ్యే భాగం. | The part of a cell that makes proteins.
+salt | సాల్ట్ | లవణం | lavanam | ఆమ్లం, క్షారం కలిసినప్పుడు ఏర్పడే పదార్థం. | A substance formed when an acid reacts with a base.
+solid | సాలిడ్ | ఘన పదార్థం | ghana padaartham | స్థిరమైన ఆకారం ఉన్న పదార్థ స్థితి. | A state of matter with a fixed shape.
+solubility | సాల్యుబిలిటీ | ద్రావణీయత | draavaneeyata | ఒక పదార్థం ఎంత వరకు కరుగుతుందో చెప్పేది. | How much of a substance can dissolve.
+solute | సాల్యూట్ | ద్రావితం | draavitam | ద్రావణంలో కరిగిన పదార్థం. | The substance that is dissolved.
+solution | సొల్యూషన్ | ద్రావణం | draavanam | ఒక పదార్థం మరో దానిలో పూర్తిగా కరిగిన మిశ్రమం. | A mixture in which one substance has fully dissolved.
+solvent | సాల్వెంట్ | ద్రావణి | draavani | కరిగించుకునే పదార్థం. | The substance that does the dissolving.
+species | స్పీషీస్ | జాతి | jaati | తమలో తాము సంతానాన్ని కనగల జీవుల సమూహం. | A group of living things that can have young together.
+sublimation | సబ్లిమేషన్ | ఉత్పతనం | utpatanam | ఘన పదార్థం కరగకుండా నేరుగా ఆవిరిగా మారడం. | When a solid turns straight into a gas.
+suspension | సస్పెన్షన్ | అవలంబనం | avalambanam | కణాలు కొంతసేపటికి కింద చేరే మిశ్రమం. | A mixture whose particles settle after some time.
+tissue | టిష్యూ | కణజాలం | kanajaalam | ఒకే పని చేసే కణాల సమూహం. | A group of cells that work together.
+vacuole | వాక్యూల్ | రిక్తిక | riktika | కణంలో నీరు, ఆహారం నిల్వ ఉండే సంచి. | A sac in a cell that stores water and food.
+vacuum | వాక్యూమ్ | శూన్యం | shoonyam | గాలితో సహా ఏ పదార్థమూ లేని చోటు. | A space with nothing in it, not even air.
+velocity | వెలాసిటీ | వేగం | vegam | ఒక దిశలో ఉన్న వడి. | Speed in a certain direction.
+virus | వైరస్ | వైరస్ | virus | జీవుల్లో వ్యాధులు కలిగించే అతి సూక్ష్మ కణం. | A very tiny particle that can cause disease.
+volume | వాల్యూమ్ | ఘనపరిమాణం | ghanaparimaanam | ఒక వస్తువు ఆక్రమించే చోటు. | How much space something takes up.
+wavelength | వేవ్‌లెంగ్త్ | తరంగదైర్ఘ్యం | tarangadairghyam | పక్కపక్కన ఉన్న రెండు తరంగ శిఖరాల మధ్య దూరం. | The distance from one wave crest to the next.
+weight | వెయిట్ | భారం | bhaaram | భూమి ఒక వస్తువును లాగే బలం. | The force of gravity on an object.
+work | వర్క్ | పని | pani | బలం ఒక వస్తువును కదిలించినప్పుడు జరిగేది. | What is done when a force moves an object.
