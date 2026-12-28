@@ -1,0 +1,11 @@
+services:
+  bridge:
+    build: .
+    ports: ["8000:8000"]
+    volumes: ["bridge-data:/data"]
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
+volumes:
+  bridge-data:

@@ -145,7 +145,7 @@ function ChapterHead({ pack }: { pack: Pack }) {
         <div className="bank en">
           <h1 lang="en">{pack.title.en}</h1>
           <p className="soft">
-            {pack.subject.en}, {pack.grade}
+            {[pack.subject.en, pack.grade].filter(Boolean).join(", ")}
           </p>
         </div>
         <div className="bank te" lang="te">

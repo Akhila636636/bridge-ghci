@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { type Level, type Pack, type Section, type Support, levelsIn } from "../../lib/pack";
-import { supportFor } from "../../lib/support";
+import { isLimited, supportFor } from "../../lib/support";
 import { update, updateChapter, useProgress, useStore } from "../../lib/store";
 import { useWords } from "../../lib/words";
 import { Braid } from "../../ui/Braid";
@@ -58,7 +58,7 @@ export function SupportPicker({ pack, section, onDone }: { pack: Pack; section: 
     <div className="stack">
       <fieldset className="support-picker">
         <legend className="sr">{words("Telugu support")}</legend>
-        {([3, 2, 1, 0] as const).map((value) => (
+        {([3, 2, 1, 0] as const).filter((value) => value < 2 || !isLimited(pack)).map((value) => (
           <label key={value} className="support-option">
             <input type="radio" name={`support-${section.id}`} checked={current === value} onChange={() => pick(value)} />
             <span className="support-sample" data-support={value} aria-hidden="true">

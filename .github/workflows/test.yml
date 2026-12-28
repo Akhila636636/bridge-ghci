@@ -1,0 +1,23 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+      - run: python -m venv .venv && .venv/bin/pip install -q -e 'server[dev]'
+      - run: npm ci
+        working-directory: web
+      - run: make lint
+      - run: make test
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: make e2e

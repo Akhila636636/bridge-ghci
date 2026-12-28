@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { decide, step, type Outcome } from "../../engine/fading";
 import type { Lang, Pack, Question, Section, Support } from "../../lib/pack";
 import { updateChapter, useProgress, useStore } from "../../lib/store";
-import { supportFor } from "../../lib/support";
+import { isLimited, supportFor } from "../../lib/support";
 import { useWords, type Phrase } from "../../lib/words";
 import { Icon } from "../../ui/icons";
 import { ReadAloud } from "../../ui/ReadAloud";
@@ -34,7 +34,8 @@ export function Check({ pack, section, next, onNext, onRevisit }: { pack: Pack; 
       return {
         ...p,
         outcomes: { ...p.outcomes, [section.id]: all },
-        support: { ...p.support, [section.id]: now, ...(next ? { [next.id]: after } : {}) },
+        // A chapter still waiting for its Telugu should start with all of it when it arrives.
+        support: isLimited(pack) ? p.support : { ...p.support, [section.id]: now, ...(next ? { [next.id]: after } : {}) },
         words: [...new Set([...p.words, ...hard])],
       };
     });
@@ -165,8 +166,8 @@ function Result({ pack, section, next, outcomes, onNext, onAgain, onRevisit }: {
   const progress = useProgress(pack.id);
   const list = section.questions.map((q) => ({ question: q, outcome: outcomes[q.id] ?? "concept" }));
   const count = (kind: Outcome) => list.filter((l) => l.outcome === kind).length;
-  const before = progress.support[section.id] ?? 3;
-  const after = next ? (progress.pinned[next.id] ?? progress.support[next.id] ?? before) : before;
+  const before = isLimited(pack) ? 1 : (progress.support[section.id] ?? 3);
+  const after = next && !isLimited(pack) ? (progress.pinned[next.id] ?? progress.support[next.id] ?? before) : before;
   const gaps = list.filter((l) => l.outcome === "concept").map((l) => l.question);
 
   return (
