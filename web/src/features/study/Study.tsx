@@ -192,12 +192,43 @@ function Collected({ results, onClear }: { results: Result[]; onClear: () => voi
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
+  const average = (rows: Result[], pick: (r: Result) => number) => (rows.length ? (rows.reduce((t, r) => t + pick(r), 0) / rows.length).toFixed(1) : "–");
+  const groups: [Group, string][] = [
+    ["bridge", "Read with Bridge"],
+    ["english", "Read in English only"],
+  ];
   return (
     <section className="collected">
       <h2>For the person running the test</h2>
       <p>
         {results.length} {results.length === 1 ? "result is" : "results are"} saved on this device only.
       </p>
+      {results.length > 0 && (
+        <table className="group-summary">
+          <caption>Average score out of five, before and after reading</caption>
+          <thead>
+            <tr>
+              <th scope="col">Group</th>
+              <th scope="col">Students</th>
+              <th scope="col">Before</th>
+              <th scope="col">After</th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map(([g, label]) => {
+              const rows = results.filter((r) => r.group === g);
+              return (
+                <tr key={g}>
+                  <th scope="row">{label}</th>
+                  <td>{rows.length}</td>
+                  <td>{average(rows, (r) => r.pre_score)}</td>
+                  <td>{average(rows, (r) => r.score)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
       <div className="row">
         <button type="button" className="button quiet" onClick={save}>
           Save as a spreadsheet file

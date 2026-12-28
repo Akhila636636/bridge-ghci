@@ -15,3 +15,10 @@ test("Access offers a DAISY book and lists the worked example", async ({ page })
   expect((await download).suggestedFilename()).toBe("sound.daisy.zip");
   await expect(page.locator("#ear-x1")).toContainText("The wall is 343 metres away.");
 });
+
+test("the worksheet lists the examples and has an answer key", async ({ page }) => {
+  await page.goto("/worksheet/sound");
+  await expect(page.getByRole("heading", { name: "Worked examples" })).toBeVisible();
+  await expect(page.locator(".ws-item").filter({ hasText: "10.6 times" })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Answer key" })).toBeVisible();
+});

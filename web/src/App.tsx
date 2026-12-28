@@ -10,6 +10,7 @@ import Reader from "./features/reader/Reader";
 const Access = lazy(() => import("./features/access/Access"));
 const Foundation = lazy(() => import("./features/foundation/Foundation"));
 const Custom = lazy(() => import("./features/foundation/Custom"));
+const Worksheet = lazy(() => import("./features/worksheet/Worksheet"));
 const Chapter = lazy(() => import("./features/chapter/Chapter"));
 const Add = lazy(() => import("./features/add/Add"));
 const Teacher = lazy(() => import("./features/teacher/Teacher"));
@@ -47,6 +48,7 @@ export function App() {
           </Route>
           <Route path="/foundation/from/:id">{({ id }) => <Foundation key={id} chapterId={id} />}</Route>
           <Route path="/chapter/:id">{({ id }) => <Chapter key={id} id={id} />}</Route>
+          <Route path="/worksheet/:id">{({ id }) => <Worksheet key={id} id={id} />}</Route>
           <Route path="/custom">
             <Custom />
           </Route>

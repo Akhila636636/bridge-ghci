@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { api } from "../../lib/api";
 import { isText, type Level, type Pack } from "../../lib/pack";
 import { update, useStore, type SavedMode } from "../../lib/store";
+import { download } from "../../lib/epub";
 import { TermProvider } from "../../ui/Marked";
 import { Failed, Loading } from "../../ui/States";
 import { TopBar } from "../../ui/TopBar";
@@ -51,6 +52,24 @@ export default function Custom() {
     setSaved(`“${mode.name}” is now the reader's setting. Open a chapter to see it.`);
   };
   const remove = (mode: SavedMode) => update((s) => ({ ...s, modes: s.modes.filter((m) => m.id !== mode.id) }));
+  const send = (mode: SavedMode) => {
+    const file = JSON.stringify({ kind: "bridge-mode", version: 1, mode: { name: mode.name, level: mode.level, textSize: mode.textSize, spacing: mode.spacing } }, null, 2);
+    download(`${mode.name.replace(/[^\w-]+/g, "-") || "mode"}.bridge-mode.json`, file, "application/json");
+  };
+  const receive = async (file: File) => {
+    try {
+      const data = JSON.parse(await file.text()) as { kind?: unknown; version?: unknown; mode?: Partial<SavedMode> };
+      const m = data.mode;
+      const levels = ["simple", "standard", "original"];
+      if (data.kind !== "bridge-mode" || data.version !== 1 || !m || typeof m.name !== "string" || !levels.includes(m.level as string) || typeof m.textSize !== "number" || m.textSize < 1 || m.textSize > 1.7 || typeof m.spacing !== "boolean")
+        throw new Error("not a mode");
+      const mode: SavedMode = { id: `m${Date.now().toString(36)}`, name: m.name.slice(0, 60), level: m.level as Level, textSize: m.textSize, spacing: m.spacing };
+      update((s) => ({ ...s, modes: [...s.modes, mode] }));
+      setSaved(`Added “${mode.name}” from the file.`);
+    } catch {
+      setSaved("That file is not a Bridge mode. Ask for a file saved with “Send this mode”.");
+    }
+  };
 
   return (
     <div className="custom">
@@ -87,6 +106,10 @@ export default function Custom() {
               Save this mode
             </button>
           </div>
+          <label className="button quiet" htmlFor="mode-file">
+            Add a mode from a file
+          </label>
+          <input id="mode-file" type="file" accept=".json,application/json" className="sr" onChange={(e) => e.target.files?.[0] && void receive(e.target.files[0])} />
           {saved && <p role="status">{saved}</p>}
           {modes.length > 0 && (
             <section aria-labelledby="saved-modes">
@@ -97,6 +120,9 @@ export default function Custom() {
                     <span>{mode.name}</span>
                     <button type="button" className="button quiet" onClick={() => use(mode)}>
                       Use in the reader
+                    </button>
+                    <button type="button" className="button quiet" onClick={() => send(mode)}>
+                      Send this mode (file)
                     </button>
                     <button type="button" className="button quiet" onClick={() => remove(mode)}>
                       Delete

@@ -396,6 +396,9 @@ function ByEar({ pack }: { pack: Pack }) {
                   Audio pack (MP3)
                 </button>
               )}
+              <Link href={`/worksheet/${pack.id}`} className="button quiet">
+                Worksheet to print
+              </Link>
               <button type="button" className="button quiet" onClick={() => download(`${pack.id}.daisy.zip`, daisy(pack), "application/zip")}>
                 Book for a reader (DAISY)
               </button>

@@ -477,3 +477,53 @@ div.kids .kid-tile {
     grid-template-columns: 1fr;
   }
 }
+
+/* Worksheet: a plain page on screen and on paper. */
+.worksheet {
+  width: min(100% - 2 * var(--gutter), 46rem);
+  margin: 24px auto 64px;
+  line-height: 1.6;
+}
+.worksheet-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.ws-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.ws-section {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ws-blank,
+.ws-why {
+  color: var(--ink-soft);
+}
+.ws-options {
+  list-style: none;
+  padding-left: 0;
+}
+.ws-key {
+  margin-top: 32px;
+}
+@media print {
+  .no-print,
+  .site-bar {
+    display: none !important;
+  }
+  .worksheet {
+    width: 100%;
+    margin: 0;
+    font-size: 12pt;
+  }
+  .ws-item {
+    break-inside: avoid;
+  }
+}
