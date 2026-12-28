@@ -1,3 +1,4 @@
+import { second } from "../lib/language";
 import type { Pack } from "../lib/pack";
 import { Icon } from "./icons";
 import { ReadAloud } from "./ReadAloud";
@@ -12,12 +13,12 @@ export function TermSheet({ pack, id, onClose }: { pack: Pack; id: string | null
       {term && (
         <div className="term-card">
           <div className="term-say">
-            <p lang="te" className="term-script">
+            <p lang={second()} className="term-script">
               {term.script}
             </p>
             <ReadAloud lang="en" prefix="term:en" items={() => [{ key: "term:en", lang: "en", text: term.en.replace(/ \(.*\)$/, "") }]} />
           </div>
-          <div className="term-telugu" lang="te">
+          <div className="term-telugu" lang={second()}>
             <p className="term-name">
               {term.te} <span lang="te-Latn">{term.roman}</span>
             </p>

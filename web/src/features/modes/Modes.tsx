@@ -46,7 +46,7 @@ export default function Modes() {
           <div className="triptych">
             <section className="panel panel-foundation" aria-labelledby="m-foundation">
               <h2 id="m-foundation">
-                Foundation <span className="tag">Mockup</span>
+                Foundation
               </h2>
               <Bell ringing />
               <p lang="te" className="panel-big">
@@ -54,7 +54,7 @@ export default function Modes() {
               </p>
               <p className="panel-who">Class 3, learning to read</p>
               <Link href="/foundation" className="button quiet">
-                Place a child
+                Start reading
               </Link>
             </section>
             <section className="panel panel-bridge" aria-labelledby="m-bridge">

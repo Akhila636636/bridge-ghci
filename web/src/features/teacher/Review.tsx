@@ -6,8 +6,8 @@ import { canTranslate } from "../../lib/translate";
 import { Icon } from "../../ui/icons";
 import { Failed, Loading } from "../../ui/States";
 import { Writing } from "../add/Add";
-import { sectionTargets, translateHere, untranslated } from "./draft";
-import { DoubtItem, FigureItem, ParagraphItem, QuestionItem, TermItem, type ItemProps } from "./items";
+import { sectionTargets, storyTargets, translateHere, untranslated } from "./draft";
+import { DoubtItem, FigureItem, ParagraphItem, QuestionItem, StoryItem, TermItem, type ItemProps } from "./items";
 
 export function Review({ id }: { id: string }) {
   const [pack, setPack] = useState<Pack | null>(null);
@@ -35,12 +35,14 @@ export function Review({ id }: { id: string }) {
   };
 
   const targets = pack.sections.map((_, i) => sectionTargets(pack, i));
+  const stories = storyTargets(pack);
+  if (stories.length) targets.push(stories);
   const all = targets.flat();
   const left = all.filter((t) => !approved.has(t)).length;
-  const section = pack.sections[at]!;
+  const section = pack.sections[at];
   const here = targets[at]!;
   const waiting = here.filter((t) => !approved.has(t));
-  const blocks = new Set(section.blocks.map((b) => b.id));
+  const blocks = new Set(section?.blocks.map((b) => b.id));
   const shared = (target: string): ItemProps => ({
     pack,
     target,
@@ -80,28 +82,46 @@ export function Review({ id }: { id: string }) {
               </button>
             );
           })}
+          {stories.length > 0 && (
+            <button type="button" aria-current={at === pack.sections.length ? "true" : undefined} onClick={() => setAt(pack.sections.length)}>
+              <span>Stories</span>
+              <span className="soft small">{stories.every((t) => approved.has(t)) ? "Checked" : `${stories.filter((t) => !approved.has(t)).length} left`}</span>
+            </button>
+          )}
         </nav>
         <section aria-labelledby="review-section" className="review-list">
-          <h2 id="review-section" lang="en">
-            {section.title.en}
-          </h2>
-          <p className="soft">A word in double brackets, like [[echo]], opens its Telugu meaning when a student taps it.</p>
-          {/* The key is the content, so saving one part never wipes what you are typing in another. */}
-          {section.blocks.map((b) => (isText(b) ? <ParagraphItem key={JSON.stringify(b)} block={b} {...shared(b.id)} /> : <FigureItem key={b.id + JSON.stringify([b.title, b.caption, b.description])} block={b} {...shared(b.id)} />))}
-          {section.questions.length > 0 && <h3>Questions</h3>}
-          {section.questions.map((q) => (
-            <QuestionItem key={JSON.stringify(q)} question={q} {...shared(q.id)} />
-          ))}
-          {pack.doubts.some((d) => blocks.has(d.para)) && <h3>Answers to doubts</h3>}
-          {pack.doubts
-            .filter((d) => blocks.has(d.para))
-            .map((d) => (
-              <DoubtItem key={JSON.stringify(d)} doubt={d} {...shared(d.id)} />
-            ))}
+          {section ? (
+            <>
+              <h2 id="review-section" lang="en">
+                {section.title.en}
+              </h2>
+              <p className="soft">A word in double brackets, like [[echo]], opens its Telugu meaning when a student taps it.</p>
+              {/* The key is the content, so saving one part never wipes what you are typing in another. */}
+              {section.blocks.map((b) => (isText(b) ? <ParagraphItem key={JSON.stringify(b)} block={b} {...shared(b.id)} /> : <FigureItem key={b.id + JSON.stringify([b.title, b.caption, b.description])} block={b} {...shared(b.id)} />))}
+              {section.questions.length > 0 && <h3>Questions</h3>}
+              {section.questions.map((q) => (
+                <QuestionItem key={JSON.stringify(q)} question={q} {...shared(q.id)} />
+              ))}
+              {pack.doubts.some((d) => blocks.has(d.para)) && <h3>Answers to doubts</h3>}
+              {pack.doubts
+                .filter((d) => blocks.has(d.para))
+                .map((d) => (
+                  <DoubtItem key={JSON.stringify(d)} doubt={d} {...shared(d.id)} />
+                ))}
+            </>
+          ) : (
+            <>
+              <h2 id="review-section">Stories for early readers</h2>
+              <p className="soft">Read each one as a child of 8 would. A child sees only the ones you have checked.</p>
+              {(pack.stories ?? []).map((story) => (
+                <StoryItem key={JSON.stringify(story)} story={story} {...shared(story.id)} />
+              ))}
+            </>
+          )}
           {waiting.length > 0 && (
             <div className="review-end">
               <p>
-                You have read this section and it is right for your students. This approves the {waiting.length} {waiting.length === 1 ? "part" : "parts"} still open here.
+                You have read this part and it is right for your students. This approves the {waiting.length} {waiting.length === 1 ? "part" : "parts"} still open here.
               </p>
               <button
                 type="button"

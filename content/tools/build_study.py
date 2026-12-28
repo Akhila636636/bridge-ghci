@@ -31,6 +31,10 @@ def main() -> None:
         draw.shuffle(block)
         groups += block
     study["groups"] = groups[: study["seats"]]
+    for question in study.get("pre", []):
+        right, options = question["options"][0], question["options"]
+        draw.shuffle(options)
+        question["answer"] = options.index(right)
     out = ROOT / "web/public/study.json"
     out.write_text(json.dumps(study, ensure_ascii=False, indent=1) + "\n", "utf-8")
     print(f"{out.relative_to(ROOT)}: {len(study['questions'])} questions, {study['groups'].count('bridge')} of {len(study['groups'])} seats with Bridge")

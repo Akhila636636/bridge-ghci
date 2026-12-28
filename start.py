@@ -45,6 +45,15 @@ def prepare() -> None:
         if not PYTHON.exists():
             venv.create(VENV, with_pip=True)
         run(str(PYTHON), "-m", "pip", "install", "--quiet", "-e", str(ROOT / "server"))
+        probe = subprocess.run([str(PYTHON), "-c", "import app.main"], cwd=ROOT / "server", capture_output=True, text=True)
+        if probe.returncode != 0:
+            # Windows refuses long file paths unless it is set to allow them, so a folder nested deep can break a package.
+            sys.exit(
+                "\nBridge installed its packages, but they cannot be loaded from this folder.\n"
+                "On Windows this usually means the folder path is too long. Move the bridge-ghci folder\n"
+                "to a short path, such as C:\\bridge, then run python start.py again.\n"
+                f"The error was: {probe.stderr.strip().splitlines()[-1] if probe.stderr.strip() else 'unknown'}"
+            )
         stamp.touch()
 
     built = WEB / "dist" / "sw.js"

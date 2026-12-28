@@ -132,3 +132,42 @@ def test_a_new_chapter_knows_the_words_of_a_prepared_one(client: TestClient) -> 
     pack = client.get(f"/api/chapters/{chapter}").json()
     assert pack["glossary"]["echo"]["te"] == "ప్రతిధ్వని"
     assert all(s["questions"] for s in pack["sections"])
+
+
+def test_finds_a_formula_in_a_paragraph() -> None:
+    assert basic.equation_in("So speed = distance ÷ time. Work in metres.") == "speed = distance ÷ time"
+    assert basic.equation_in("There is no formula here.") == ""
+
+
+def test_sarvam_markdown_keeps_tables_apart() -> None:
+    table_html = "<table><tr><th>Medium</th><th>Speed</th></tr><tr><td>Air</td><td>343</td></tr></table>"
+    page = f"# Sound\n\nSound is made when something shakes the air.\n\n{table_html}"
+    pack = basic.build(extract.from_markdown(page, 1), "test", load(Settings().glossary), "x.png")
+    [table] = pack.figures()
+    assert table.rows == [["Medium", "Speed"], ["Air", "343"]]
+    assert pack.title.en == "Sound"
+
+
+def test_sarvam_parse_follows_the_job(monkeypatch: pytest.MonkeyPatch) -> None:
+    import zipfile
+
+    import httpx
+
+    from app import sarvam
+
+    packed = io.BytesIO()
+    with zipfile.ZipFile(packed, "w") as archive:
+        archive.writestr("page.md", "# Title")
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path.endswith("/parse"):
+            return httpx.Response(202, json={"job_id": "j1", "status": "pending"})
+        if path.endswith("/status"):
+            return httpx.Response(200, json={"status": "completed"})
+        if path.endswith("/download-url"):
+            return httpx.Response(200, json={"method": "GET", "url": "https://files.example/out.zip"})
+        return httpx.Response(200, content=packed.getvalue())
+
+    monkeypatch.setenv("SARVAM_API_KEY", "test-key")
+    assert sarvam.parse(b"\x89PNG....", httpx.MockTransport(reply), wait=0) == "# Title"

@@ -180,3 +180,17 @@
     box-shadow: 0 0 0 8px color-mix(in srgb, var(--kumkum) 60%, transparent);
   }
 }
+
+.access-more {
+  margin-block: 16px;
+}
+
+.access-more summary {
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.access-more .row {
+  margin-top: 10px;
+}

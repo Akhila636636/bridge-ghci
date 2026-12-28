@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "wouter";
 import { api } from "../../lib/api";
 import { isText, type Pack } from "../../lib/pack";
 import { stop } from "../../lib/speech";
@@ -22,9 +23,10 @@ interface Test {
   minutes: number;
   groups: Group[];
   questions: { id: string; stem: string; options: string[]; answer: number }[];
+  pre: { id: string; stem: string; options: string[]; answer: number }[];
 }
 
-type Step = { at: "start" } | { at: "read"; from: number } | { at: "quiz"; readSeconds: number; from: number } | { at: "rate"; readSeconds: number; quizSeconds: number; answers: (number | null)[] } | { at: "end" };
+type Step = { at: "start" } | { at: "pre" } | { at: "read"; from: number } | { at: "quiz"; readSeconds: number; from: number } | { at: "rate"; readSeconds: number; quizSeconds: number; answers: (number | null)[] } | { at: "end" };
 
 /**
  * A small, fair comparison: the same text and the same English questions, read
@@ -54,6 +56,7 @@ function Session({ test, pack }: { test: Test; pack: Pack }) {
   const [step, setStep] = useState<Step>({ at: "start" });
   const [seat, setSeat] = useState(0);
   const [studied, setStudied] = useState<"yes" | "no" | "">("");
+  const [pre, setPre] = useState(0);
   const group = test.groups[seat - 1] ?? "english";
 
   useEffect(() => {
@@ -68,12 +71,23 @@ function Session({ test, pack }: { test: Test; pack: Pack }) {
         onStart={(number, before) => {
           setSeat(number);
           setStudied(before);
+          setStep({ at: "pre" });
+        }}
+      />
+    );
+  if (step.at === "pre")
+    return (
+      <Quiz
+        key="pre"
+        questions={test.pre}
+        onDone={(answers) => {
+          setPre(answers.filter((a, i) => a === test.pre[i]!.answer).length);
           setStep({ at: "read", from: performance.now() });
         }}
       />
     );
   if (step.at === "read") return <Read test={test} pack={pack} group={group} onDone={() => setStep({ at: "quiz", readSeconds: seconds(step.from), from: performance.now() })} />;
-  if (step.at === "quiz") return <Quiz test={test} onDone={(answers) => setStep({ at: "rate", readSeconds: step.readSeconds, quizSeconds: seconds(step.from), answers })} />;
+  if (step.at === "quiz") return <Quiz key="post" questions={test.questions} onDone={(answers) => setStep({ at: "rate", readSeconds: step.readSeconds, quizSeconds: seconds(step.from), answers })} />;
   if (step.at === "rate")
     return (
       <Rate
@@ -83,6 +97,7 @@ function Session({ test, pack }: { test: Test; pack: Pack }) {
             group,
             studied_before: studied,
             date: new Date().toISOString().slice(0, 10),
+            pre_score: pre,
             score: step.answers.filter((a, i) => a === test.questions[i]!.answer).length,
             read_seconds: step.readSeconds,
             quiz_seconds: step.quizSeconds,
@@ -128,7 +143,7 @@ function Start({ test, onStart }: { test: Test; onStart: (seat: number, studied:
     <Frame>
       <h1>Reading test</h1>
       <p>
-        You read two short parts of a science chapter, then answer {test.questions.length} questions. It takes about {test.minutes} minutes. This tests our app, not you. You can stop at any time.
+        You answer {test.pre.length} short questions, read two short parts of a science chapter, then answer {test.questions.length} questions. It takes about {test.minutes} minutes. This tests our app, not you. You can stop at any time.
       </p>
       <form
         className="stack"
@@ -161,6 +176,9 @@ function Start({ test, onStart }: { test: Test; onStart: (seat: number, studied:
           Start reading
         </button>
       </form>
+      <p>
+        <Link href="/study/access">Test for Access (cannot see the page)</Link>. <Link href="/study/levels">Level change for Foundation</Link>. <Link href="/study/log">Session log</Link>.
+      </p>
       {results.length > 0 && <Collected results={results} onClear={() => (clearResults(), setResults([]))} />}
     </Frame>
   );
@@ -172,14 +190,45 @@ function Collected({ results, onClear }: { results: Result[]; onClear: () => voi
     const url = URL.createObjectURL(new Blob([toCsv(results)], { type: "text/csv" }));
     const link = Object.assign(document.createElement("a"), { href: url, download: "bridge-reading-test.csv" });
     link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
+  const average = (rows: Result[], pick: (r: Result) => number) => (rows.length ? (rows.reduce((t, r) => t + pick(r), 0) / rows.length).toFixed(1) : "–");
+  const groups: [Group, string][] = [
+    ["bridge", "Read with Bridge"],
+    ["english", "Read in English only"],
+  ];
   return (
     <section className="collected">
       <h2>For the person running the test</h2>
       <p>
         {results.length} {results.length === 1 ? "result is" : "results are"} saved on this device only.
       </p>
+      {results.length > 0 && (
+        <table className="group-summary">
+          <caption>Average score out of five, before and after reading</caption>
+          <thead>
+            <tr>
+              <th scope="col">Group</th>
+              <th scope="col">Students</th>
+              <th scope="col">Before</th>
+              <th scope="col">After</th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map(([g, label]) => {
+              const rows = results.filter((r) => r.group === g);
+              return (
+                <tr key={g}>
+                  <th scope="row">{label}</th>
+                  <td>{rows.length}</td>
+                  <td>{average(rows, (r) => r.pre_score)}</td>
+                  <td>{average(rows, (r) => r.score)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
       <div className="row">
         <button type="button" className="button quiet" onClick={save}>
           Save as a spreadsheet file
@@ -253,22 +302,22 @@ function Read({ test, pack, group, onDone }: { test: Test; pack: Pack; group: Gr
   );
 }
 
-function Quiz({ test, onDone }: { test: Test; onDone: (answers: (number | null)[]) => void }) {
+function Quiz({ questions, onDone }: { questions: Test["questions"]; onDone: (answers: (number | null)[]) => void }) {
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
   const at = answers.length;
   useEffect(() => heading.current?.focus(), [at]);
-  const question = test.questions[at];
+  const question = questions[at];
   if (!question) return null;
   const answer = (choice: number | null) => {
     const all = [...answers, choice];
-    if (all.length === test.questions.length) onDone(all);
+    if (all.length === questions.length) onDone(all);
     else setAnswers(all);
   };
   return (
     <Frame>
       <p className="soft">
-        {at + 1} of {test.questions.length}
+        {at + 1} of {questions.length}
       </p>
       <h1 ref={heading} tabIndex={-1} className="study-stem" lang="en">
         {question.stem}

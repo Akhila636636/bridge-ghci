@@ -140,6 +140,63 @@
    "answer": 1
   }
  ],
+ "pre": [
+  {
+   "id": "b1",
+   "stem": "What makes a sound?",
+   "options": [
+    "Something shining",
+    "Something cooling down",
+    "Something vibrating",
+    "Something standing still"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "b2",
+   "stem": "What is an echo?",
+   "options": [
+    "A sound under water",
+    "A very loud sound",
+    "A sound that comes back after hitting a surface",
+    "A sound that people cannot hear"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "b3",
+   "stem": "Can sound travel through empty space?",
+   "options": [
+    "No, it needs a material to travel through",
+    "Yes, but only at night",
+    "Yes, faster than in air",
+    "Only if it is loud"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "b4",
+   "stem": "Which of these does a ship use to find how deep the sea is?",
+   "options": [
+    "A magnet",
+    "A mirror",
+    "A thermometer",
+    "Sound that bounces back"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "b5",
+   "stem": "When air is squeezed together in a sound wave, the pressure is",
+   "options": [
+    "unchanged",
+    "lower",
+    "higher",
+    "zero"
+   ],
+   "answer": 2
+  }
+ ],
  "groups": [
   "english",
   "english",

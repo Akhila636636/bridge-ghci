@@ -13,5 +13,6 @@ pytest>=8
 ruff>=0.6
 mypy>=1.11
 reportlab>=4
+pypdf>=4
 pyyaml>=6
 types-PyYAML

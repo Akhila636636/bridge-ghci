@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import itertools
+import logging
 import re
 import statistics
 import threading
@@ -19,8 +20,12 @@ import pdfplumber
 import pypdfium2 as pdfium
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from . import sarvam
+
 #: PDFium is not safe to use from two threads at once.
 PDFIUM = threading.Lock()
+log = logging.getLogger("bridge")
+
 CAPTION = re.compile(r"^\s*(fig(ure)?|table|chart|diagram)\b[\s.:]*\d*(\.\d+)*", re.IGNORECASE)
 ENDS = re.compile(r"[.!?:;”\"')\]]\s*$")
 NUMBERED = re.compile(r"^\s*(\d{1,2}(\.\d{1,2})*)[.)]?\s+[A-Z]")
@@ -38,6 +43,8 @@ class Item:
     image: bytes | None = None
     #: Words printed inside a figure or a table, for someone who cannot see it.
     words: list[str] = field(default_factory=list)
+    #: A table's cells, row by row, when the figure is a table.
+    rows: list[list[str]] = field(default_factory=list)
     top: float = 0
     column: int = 0
 
@@ -244,9 +251,22 @@ def _pictures(page: Any, number: int, data: bytes, lines: list[_Line]) -> tuple[
         right, lower = max([x1, *(e[2] for e in edges)]) + 5, max([bottom, *(e[3] for e in edges)]) + 5
         crop = sheet.crop((int(max(0, left) * 2), int(max(0, upper) * 2), int(min(right * 2, sheet.width)), int(min(lower * 2, sheet.height))))
         column = 1 if any(ln.column for ln in lines) and x0 > float(page.width) * 0.42 else 0
-        items.append(Item("figure", number, image=_webp(crop), words=[ln.text for ln in inside], top=top, column=column))
+        cells = _cells(page, (x0, top, x1, bottom))
+        items.append(Item("figure", number, image=_webp(crop), words=[ln.text for ln in inside], rows=cells, top=top, column=column))
         used |= {id(ln) for ln in inside}
     return used, items
+
+
+def _cells(page: Any, box: Box) -> list[list[str]]:
+    """The rows of a ruled table inside a box, or nothing when it is a drawing."""
+    x0, top, x1, bottom = box
+    area = (max(0, x0 - 2), max(0, top - 2), min(float(page.width), x1 + 2), min(float(page.height), bottom + 2))
+    for table in page.crop(area).extract_tables():
+        rows = [[" ".join((cell or "").split())[:200] for cell in row] for row in table]
+        rows = [row for row in rows if any(row)]
+        if len(rows) >= 2 and len(rows[0]) >= 2 and sum(bool(c) for row in rows for c in row) >= len(rows) * len(rows[0]) * 0.6:
+            return rows[:60]
+    return []
 
 
 def _beside(found: list[tuple[Box, list[_Line]]]) -> list[tuple[Box, list[_Line]]]:
@@ -411,11 +431,47 @@ def read_photo(data: bytes) -> Chapter:
         image.load()
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError, ValueError) as error:
         raise CannotRead("Bridge reads PDF, JPG, PNG and WebP files. This file is something else, or it is damaged.") from error
+    if sarvam.ready() and (found := _by_sarvam(data, 1)):
+        return found
     image = ImageOps.exif_transpose(image).convert("L")
     return _from_pages([image])
 
 
+def _by_sarvam(data: bytes, count: int) -> Chapter | None:
+    """Sarvam Vision's reading of the page, or nothing so that Tesseract gets its turn."""
+    try:
+        return from_markdown(sarvam.parse(data), count)
+    except (sarvam.SarvamError, CannotRead):
+        log.warning("Sarvam Vision could not read the page", exc_info=True)
+        return None
+
+
+def from_markdown(text: str, pages: int) -> Chapter:
+    """Headings, paragraphs and tables, kept separate."""
+    items: list[Item] = []
+    for part in re.split(r"(<table.*?</table>)|\n\s*\n", text, flags=re.S):
+        part = (part or "").strip()
+        if not part or part.startswith("!["):
+            continue
+        if part.startswith("<table"):
+            if rows := sarvam.table_rows(part):
+                items.append(Item("figure", 1, rows=rows, words=[", ".join(row) for row in rows]))
+        elif part.startswith("#"):
+            first, _, rest = part.partition("\n")
+            items.append(Item("heading", 1, first.lstrip("# ").strip()))
+            if rest.strip():
+                items.append(Item("para", 1, _join(rest.split("\n"))))
+        elif len(re.findall(r"[A-Za-z]{2,}", part)) >= 4:
+            items.append(Item("para", 1, _join(part.split("\n"))))
+    if not any(item.kind == "para" for item in items):
+        raise CannotRead("We could not find a full paragraph on this page.")
+    title = items.pop(0).text if items[0].kind == "heading" else ""
+    return Chapter(title, pages, items)
+
+
 def _scanned(data: bytes, count: int) -> Chapter:
+    if sarvam.ready() and count <= 20 and (found := _by_sarvam(data, count)):
+        return found
     if not can_ocr():
         raise CannotRead("This PDF is made of pictures of pages. Reading those needs Tesseract, which is not installed here.")
     if count > 15:

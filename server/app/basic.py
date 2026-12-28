@@ -10,9 +10,10 @@ import base64
 import random
 import re
 
+from . import stories
 from .extract import CAPTION, Chapter, Item
 from .glossary import EVERYDAY, mark
-from .schemas import Both, Doubt, FigureBlock, Line, Pack, Question, QuestionText, Section, Source, Term, TextBlock
+from .schemas import Both, Doubt, Equation, FigureBlock, Line, Pack, Question, QuestionText, Section, Source, Term, TextBlock
 
 SENTENCE = re.compile(r"[^.!?]+(?:[.!?](?=\d)[^.!?]*)*[.!?]*[\"”’)]*\s*")
 
@@ -42,6 +43,8 @@ def build(chapter: Chapter, chapter_id: str, known: dict[str, Term], name: str) 
                         page=item.page,
                         title=Both(en=_figure_title(item.text, figure)),
                         caption=Both(en=_figure_words(item)),
+                        rows=item.rows or None,
+                        tactile=tactile_hint(bool(item.rows)),
                         image="data:image/webp;base64," + base64.b64encode(item.image or b"").decode() if item.image else None,
                     )
                 )
@@ -52,7 +55,16 @@ def build(chapter: Chapter, chapter_id: str, known: dict[str, Term], name: str) 
             for word in words:
                 first_seen.setdefault(word, (block_id, item.page))
             used += [w for w in words if w not in used]
-            blocks.append(TextBlock(id=block_id, page=item.page, original=text, lines=[Line() for _ in sentences(text)]))
+            formula = equation_in(item.text)
+            blocks.append(
+                TextBlock(
+                    id=block_id,
+                    page=item.page,
+                    original=text,
+                    lines=[Line() for _ in sentences(text)],
+                    equation=Equation(text=formula) if formula else None,
+                )
+            )
         if blocks:
             sections.append(Section(id=f"s{number}", page=blocks[0].page, title=Both(en=heading), blocks=blocks))
 
@@ -67,6 +79,7 @@ def build(chapter: Chapter, chapter_id: str, known: dict[str, Term], name: str) 
         source=Source(title=title, changes="Uploaded on this copy of Bridge. The original text is unchanged."),
     )
     _word_questions(pack, known)
+    pack.stories = stories.drafts(pack)
     pack.doubts = [
         Doubt(
             id=f"w.{key}",
@@ -80,6 +93,22 @@ def build(chapter: Chapter, chapter_id: str, known: dict[str, Term], name: str) 
         for key, term in glossary.items()
     ]
     return pack
+
+
+#: "speed = distance ÷ time", "E = mc²", "x^2 + 2x = 0"
+FORMULA = re.compile(r"(?<![\w=])([A-Za-z0-9()²³^√π]{1,14}\s*=\s*[A-Za-z0-9()²³^√π.]{1,14}(?:\s*[-+×÷*/]\s*[A-Za-z0-9()²³^√π.]{1,14}){0,6})")
+
+
+def equation_in(text: str) -> str:
+    """The first formula in a paragraph. The app turns it into words."""
+    found = FORMULA.search(text)
+    return found[1].strip().rstrip(".") if found else ""
+
+
+def tactile_hint(table: bool) -> str:
+    if table:
+        return "Make a braille or raised-line copy of the table. Keep one row per line and run a finger guide between columns."
+    return "Trace the main shapes with glue or wool on card. Keep only three or four parts, and label each with a different texture."
 
 
 def _figure_words(item: Item) -> str:

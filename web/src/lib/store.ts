@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { Lang, Level, Support } from "./pack";
 import type { Outcome } from "../engine/fading";
+import { day, type Card } from "../engine/spaced";
 
 /** Everything Bridge remembers about a reader. It stays on this device. */
 export interface ChapterProgress {
@@ -15,7 +16,49 @@ export interface ChapterProgress {
   words: string[];
 }
 
+/** How this learner takes things in, and what their device can manage. */
+export interface Profile {
+  /** A code from lib/language.ts. */
+  language: string;
+  /** "listen" and "both" read answers aloud without being asked. */
+  intake: "read" | "listen" | "both";
+  /** Do not fetch or keep sound files unless asked. */
+  saveData: boolean;
+}
+
+export interface Child {
+  id: string;
+  face: string;
+  level: number;
+  stars: number;
+  /** Every placement, oldest first, so day 1 can be set beside day N. */
+  placements: { date: string; level: number }[];
+  /** Seconds read on each date. */
+  seconds: Record<string, number>;
+  stories: string[];
+  missed: string[];
+}
+
+export interface Entry {
+  date: string;
+  time: string;
+  mode: "bridge" | "access" | "foundation";
+  what: string;
+  detail: string;
+}
+
+/** A reading mode a person saved on this device: the reader's level, letter size and line spacing. */
+export interface SavedMode {
+  id: string;
+  name: string;
+  level: Level;
+  textSize: number;
+  spacing: boolean;
+}
+
 export interface State {
+  /** Modes saved on this device. */
+  modes: SavedMode[];
   ui: Lang;
   level: Level;
   textSize: number;
@@ -24,10 +67,17 @@ export interface State {
   chapters: Record<string, ChapterProgress>;
   /** Chapters added from this device. */
   mine: string[];
+  profile: Profile;
+  /** Words the reader tapped, waiting to be revised. */
+  deck: Card[];
+  bookmarks: Record<string, string[]>;
+  children: Child[];
+  /** The session log. It stays on the device until someone saves it. */
+  log: Entry[];
 }
 
 const KEY = "bridge.v1";
-const EMPTY: State = { ui: "en", level: "standard", textSize: 1, contrast: false, spacing: false, chapters: {}, mine: [] };
+const EMPTY: State = { modes: [], ui: "en", level: "standard", textSize: 1, contrast: false, spacing: false, chapters: {}, mine: [], profile: { language: "te", intake: "read", saveData: false }, deck: [], bookmarks: {}, children: [], log: [] };
 export const FRESH: ChapterProgress = { support: {}, pinned: {}, outcomes: {}, peeked: [], words: [] };
 
 function load(): State {
@@ -69,3 +119,14 @@ export function useStore<T>(select: (state: State) => T): T {
 export const useProgress = (id: string) => useStore((s) => s.chapters[id] ?? FRESH);
 
 export const readState = () => state;
+
+export const logIt = (mode: Entry["mode"], what: string, detail = "") =>
+  update((s) => {
+    const now = new Date();
+    return { ...s, log: [...s.log.slice(-999), { date: day(now), time: now.toTimeString().slice(0, 8), mode, what, detail }] };
+  });
+
+export const tapped = (chapter: string, term: string) => {
+  logIt("bridge", "word tapped", term);
+  update((s) => (s.deck.some((c) => c.chapter === chapter && c.term === term) ? s : { ...s, deck: [...s.deck, { chapter, term, box: 0, due: day() }] }));
+};

@@ -1,133 +1,154 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
-import { Mockup } from "../../ui/Mockup";
-import { TopBar } from "../../ui/TopBar";
-import { Bell } from "./Bell";
-import "../../styles/home.css";
-import "../../styles/add.css";
-import "../../styles/foundation.css";
+import { day } from "../../engine/spaced";
+import { logIt, useStore } from "../../lib/store";
+import { Mascot } from "../../ui/Mascot";
+import { useChapter } from "../reader/useChapter";
+import { addChild, allClips, change, hush, LEVELS, place, play, SITTING_SECONDS } from "./data";
+import { Placement } from "./Placement";
+import { StoryView } from "./Story";
+import "../../styles/kids.css";
 
-/**
- * A clickable design for Classes 3 to 5. The placement follows the ASER idea:
- * one child, one adult, one minute, four steps from letters to a story. The
- * reading texts here are our own and are not the ASER test.
- */
-const STEPS = [
-  { id: "letter", name: "Letters", te: "అక్షరాలు", show: ["గ", "చ", "మ", "ల", "ప"] },
-  { id: "word", name: "Words", te: "పదాలు", show: ["గంట", "చెవి", "గాలి", "పాట", "నీరు"] },
-  { id: "para", name: "Sentences", te: "వాక్యాలు", show: ["ఇది గంట.", "గంట పెద్దది.", "గంట మోగింది.", "రవి విన్నాడు."] },
-  { id: "story", name: "A story", te: "కథ", show: ["గుడిలో ఒక పెద్ద గంట ఉంది.", "లత గంట కొట్టింది.", "గంట వణికింది.", "గాలి కూడా కదిలింది.", "ఆ కదలిక లత చెవికి చేరింది."] },
-] as const;
+/** For Classes 3 to 5. Every step is a picture, a sound or one big button, so no reading is needed to use it. */
+export default function Foundation({ chapterId = "sample" }: { chapterId?: string }) {
+  const id = chapterId === "sample" ? "sound" : chapterId;
+  const loaded = useChapter(id);
+  const pack = loaded.state === "ready" ? loaded.pack : undefined;
+  const stories = pack?.stories ?? [];
+  const children = useStore((s) => s.children);
+  const [who, setWho] = useState<string | null>(null);
+  const [story, setStory] = useState<string | null>(null);
+  const [rest, setRest] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const child = children.find((c) => c.id === who);
+  const sat = useRef(0);
 
-const LESSON: Record<number, string> = {
-  0: "గ",
-  1: "గంట",
-  2: "గంట మోగింది.",
-  3: "గంట వణికింది. గాలి కదిలింది.",
-  4: "గంట వణికితే గాలి కదులుతుంది. ఆ కదలిక చెవికి చేరితే మనకు వినిపిస్తుంది.",
-};
-
-type Place = { stage: "ask"; at: number; low: number; high: number } | { stage: "lesson"; level: number };
-
-export default function Foundation() {
-  // Start in the middle, then go up or down, so most children are placed in two or three tries.
-  const [place, setPlace] = useState<Place>({ stage: "ask", at: 2, low: -1, high: 4 });
   useEffect(() => {
-    document.title = "Foundation mockup · Bridge";
+    document.title = "Foundation · Bridge";
+    return hush;
   }, []);
 
-  const answer = (read: boolean) => {
-    if (place.stage !== "ask") return;
-    const low = read ? place.at : place.low;
-    const high = read ? place.high : place.at;
-    if (high - low <= 1) setPlace({ stage: "lesson", level: low + 1 });
-    else setPlace({ stage: "ask", at: read ? low + 1 : high - 1, low, high });
+  // Count the seconds of this sitting, and stop it before ten minutes.
+  useEffect(() => {
+    if (!who) return;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      sat.current += 5;
+      change(who, (c) => ({ ...c, seconds: { ...c.seconds, [day()]: (c.seconds[day()] ?? 0) + 5 } }));
+      if (sat.current >= SITTING_SECONDS) {
+        setRest(true);
+        void play("rest");
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [who]);
+
+  const home = () => {
+    hush();
+    setStory(null);
+    setWho(null);
+    setRest(false);
+    sat.current = 0;
+  };
+  const keep = () => {
+    void navigator.serviceWorker?.ready.then((r) => r.active?.postMessage({ keep: pack ? allClips(pack) : [] }));
+    setSaved(true);
   };
 
+  const open = story ? stories.find((s) => s.id === story) : undefined;
+
   return (
-    <div className="foundation">
-      <TopBar>
-        <Link href="/modes">All modes</Link>
-      </TopBar>
-      <main id="main" className="wide foundation-main">
-        <Mockup>You can click through this design. It does not listen to a child yet, and children in Classes 3 to 5 have not tried it.</Mockup>
-        {place.stage === "ask" ? <Placement at={place.at} onAnswer={answer} /> : <Lesson level={place.level} onAgain={() => setPlace({ stage: "ask", at: 2, low: -1, high: 4 })} />}
+    <div className="kids">
+      <header className="kid-bar">
+        <button type="button" className="kid-button small" aria-label="Choose a child" onClick={home}>
+          🏠
+        </button>
+        {child && (
+          <p className="kid-you" aria-label={`${child.stars} stars`}>
+            <span aria-hidden="true">{child.face}</span> ⭐ {child.stars}
+          </p>
+        )}
+        <span className="kid-space" />
+        <button type="button" className="kid-button small" aria-label="Keep stories and sound for use without internet" onClick={keep}>
+          {saved ? "✅" : "📥"}
+        </button>
+        <Link href="/foundation/grownups" className="kid-button small" aria-label="Parents and teachers">
+          👩‍🏫
+        </Link>
+        <Link href="/" className="kid-button small" aria-label="Leave Foundation">
+          ✖️
+        </Link>
+      </header>
+      <main id="main" className="kid-main">
+        <h1 className="sr">Foundation: learning to read</h1>
+        {rest ? (
+          <section className="kid-card" aria-label="Time to rest">
+            <Mascot size={200} label="Time to rest" />
+            <p className="kid-face">😴</p>
+          </section>
+        ) : !child ? (
+          <section className="kid-card" aria-label="Who is reading?">
+            <Mascot size={180} cheer label="Who is reading?" />
+            <p className="kids-intro">Pick a child. Every step has a picture, a sound and one big button. Stories are used only after a teacher has checked them.</p>
+            <button type="button" className="kid-button" aria-label="Say hello" onClick={() => void play("hello")}>
+              🔊
+            </button>
+            <ul className="kid-grid">
+              {children.map((c) => (
+                <li key={c.id}>
+                  <button type="button" className="kid-tile" aria-label={`Child ${c.face}`} onClick={() => (setWho(c.id), logIt("foundation", "sitting", c.id), void play(c.level ? "pick" : "read"))}>
+                    {c.face}
+                  </button>
+                </li>
+              ))}
+              {children.length < 6 && (
+                <li>
+                  <button type="button" className="kid-tile add" aria-label="Add a child" onClick={() => addChild(children)}>
+                    ➕
+                  </button>
+                </li>
+              )}
+            </ul>
+          </section>
+        ) : !child.level ? (
+          <Placement onDone={(level) => (place(child.id, level), void play("pick"))} />
+        ) : open && pack ? (
+          <StoryView
+            pack={pack}
+            key={open.id}
+            story={open}
+            onBack={() => setStory(null)}
+            onDone={(missed) => {
+              logIt("foundation", "story read", `${open.id} missed ${missed.length}`);
+              change(child.id, (c) => ({ ...c, stars: c.stars + 1, stories: [...new Set([...c.stories, `${id}:${open.id}`])], missed: [...c.missed, ...missed].slice(-20) }));
+            }}
+          />
+        ) : (
+          <section className="kid-card" aria-label="Stories">
+            <p className="kid-face" aria-hidden="true">
+              {LEVELS[child.level - 1]!.face}
+            </p>
+            {loaded.state !== "loading" && !stories.some((s) => s.level === child.level) && (
+              <p className="kid-face">
+                ⏳<span className="sr">No story at this level yet. A teacher has to check it first.</span>
+              </p>
+            )}
+            <ul className="kid-grid">
+              {stories.filter((s) => s.level === child.level).map((s) => (
+                <li key={s.id}>
+                  <button type="button" className="kid-tile" aria-label={`Story ${s.title}`} onClick={() => setStory(s.id)}>
+                    {s.face}
+                    {child.stories.includes(`${id}:${s.id}`) && <span className="kid-done">⭐</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="kid-button small" aria-label="Check my level again" onClick={() => change(child.id, (c) => ({ ...c, level: 0 }))}>
+              🪜
+            </button>
+          </section>
+        )}
       </main>
     </div>
-  );
-}
-
-function Placement({ at, onAnswer }: { at: number; onAnswer: (read: boolean) => void }) {
-  const step = STEPS[at]!;
-  return (
-    <section className="placement" aria-labelledby="placement-title">
-      <div className="placement-side">
-        <h1 id="placement-title">Read this to me</h1>
-        <p>One child and one adult. It takes about a minute and decides where the child starts.</p>
-        <ol className="ladder" aria-label="Reading steps">
-          {[...STEPS].reverse().map((s) => (
-            <li key={s.id} aria-current={s.id === step.id ? "step" : undefined}>
-              {s.name} <span lang="te">{s.te}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <div className="placement-card">
-        <p lang="te" className={`reading ${step.id}`} aria-live="polite">
-          {step.show.map((t) => (
-            <span key={t}>{t}</span>
-          ))}
-        </p>
-        <div className="placement-answer">
-          <button type="button" className="big yes" onClick={() => onAnswer(true)}>
-            Read it
-          </button>
-          <button type="button" className="big" onClick={() => onAnswer(false)}>
-            Not yet
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Lesson({ level, onAgain }: { level: number; onAgain: () => void }) {
-  const words = LESSON[level]!.split(" ");
-  const [lit, setLit] = useState(-1);
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
-  useEffect(() => {
-    if (lit < 0) return;
-    const timer = setTimeout(() => setLit(lit + 1 < words.length ? lit + 1 : -1), 750);
-    return () => clearTimeout(timer);
-  }, [lit, words.length]);
-
-  return (
-    <section className="lesson" aria-labelledby="lesson-title">
-      <div className="lesson-picture">
-        <Bell ringing={lit >= 0} />
-      </div>
-      <div className="lesson-text">
-        <h1 id="lesson-title" ref={heading} tabIndex={-1}>
-          Starts at: {level === 0 ? "first letters" : STEPS[level - 1]!.name.toLowerCase()}
-        </h1>
-        <p lang="te" className={`reading at-${level}`}>
-          {words.map((w, i) => (
-            <button key={i} type="button" className={i === lit ? "lit" : ""} onClick={() => setLit(words.length > 1 ? i : 0)}>
-              {w}
-            </button>
-          ))}
-        </p>
-        <div className="row">
-          <button type="button" className="big yes" onClick={() => setLit(0)}>
-            Read with me
-          </button>
-          <button type="button" className="big" onClick={onAgain}>
-            Place another child
-          </button>
-        </div>
-        <p className="soft">The same idea as section 1 of the Sound chapter, cut down to what this child can read.</p>
-      </div>
-    </section>
   );
 }

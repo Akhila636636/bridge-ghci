@@ -12,7 +12,13 @@ export default defineConfig({
   timeout: 40_000,
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"]],
-  use: { baseURL: "http://127.0.0.1:8100", trace: "retain-on-failure", launchOptions },
+  // The guided tour opens on a first visit. Tests start with it already seen, and the tour has its own test.
+  use: {
+    baseURL: "http://127.0.0.1:8100",
+    trace: "retain-on-failure",
+    launchOptions,
+    storageState: { cookies: [], origins: [{ origin: "http://127.0.0.1:8101", localStorage: [{ name: "bridge.toured", value: "1" }] }] },
+  },
   projects: [
     { name: "computer", use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 768 } } },
     { name: "phone", use: { ...devices["Pixel 7"] } },

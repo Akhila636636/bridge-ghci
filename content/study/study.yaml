@@ -58,3 +58,22 @@ questions:
     kind: use
     stem: "A bat flies in a completely dark cave without hitting the walls. How?"
     options: ["It sends out sounds and listens to how they come back", "It can see in the dark as well as in the day", "It feels the walls with its wings first", "It remembers every wall from birth"]
+
+# Asked before reading, to both groups, so each student is compared with where they began.
+# The first option is the right answer.
+pre:
+  - id: b1
+    stem: "What makes a sound?"
+    options: ["Something vibrating", "Something cooling down", "Something shining", "Something standing still"]
+  - id: b2
+    stem: "What is an echo?"
+    options: ["A sound that comes back after hitting a surface", "A very loud sound", "A sound under water", "A sound that people cannot hear"]
+  - id: b3
+    stem: "Can sound travel through empty space?"
+    options: ["No, it needs a material to travel through", "Yes, faster than in air", "Yes, but only at night", "Only if it is loud"]
+  - id: b4
+    stem: "Which of these does a ship use to find how deep the sea is?"
+    options: ["Sound that bounces back", "A thermometer", "A magnet", "A mirror"]
+  - id: b5
+    stem: "When air is squeezed together in a sound wave, the pressure is"
+    options: ["higher", "lower", "zero", "unchanged"]

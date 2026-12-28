@@ -10,10 +10,10 @@ export function Loading({ what }: { what: string }) {
   );
 }
 
-export function Failed({ message, onRetry }: { message: string; onRetry?: () => void }) {
+export function Failed({ message, onRetry, heading = "That did not open" }: { message: string; onRetry?: () => void; heading?: string }) {
   return (
     <main id="main" className="loading">
-      <h1>That did not open</h1>
+      <h1>{heading}</h1>
       <p role="alert">{message}</p>
       <div className="row">
         {onRetry && (

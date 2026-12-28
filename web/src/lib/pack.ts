@@ -41,6 +41,9 @@ export interface FigureBlock {
   title: Both;
   caption: Both;
   description: Both;
+  brief?: Both;
+  tactile?: string;
+  rows?: string[][] | null;
   image?: string;
   data?: Record<string, string | number>[];
 }
@@ -62,12 +65,22 @@ export interface Question {
   te: QuestionText;
 }
 
+export interface Example {
+  id: string;
+  page: number;
+  problem: Both;
+  steps: Both[];
+  answer: string;
+  by: string;
+}
+
 export interface Section {
   id: string;
   page: number;
   title: Both;
   blocks: Block[];
   questions: Question[];
+  examples?: Example[];
 }
 
 export interface Doubt {
@@ -79,7 +92,20 @@ export interface Doubt {
   a: Both;
 }
 
+/** A few lines of Telugu for an early reader, built on the chapter's topic and checked by a teacher. */
+export interface Story {
+  id: string;
+  level: number;
+  title: string;
+  face: string;
+  lines: string[];
+  by?: string;
+}
+
 export interface Pack {
+  stories?: Story[];
+  /** Shown to the reader when the chosen language is not ready for this chapter. Set by the app, never stored. */
+  notice?: string;
   schema: number;
   version: number;
   id: string;

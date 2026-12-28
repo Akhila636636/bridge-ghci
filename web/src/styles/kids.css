@@ -1,0 +1,228 @@
+.kids {
+  min-height: 100dvh;
+  background: linear-gradient(#e8f6ff, #fff8e1 70%);
+}
+
+[data-contrast="high"] .kids {
+  background: var(--paper);
+}
+
+.kid-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px clamp(12px, 4vw, 40px);
+}
+
+.kid-space {
+  flex: 1;
+}
+
+.kid-you {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.kid-main {
+  display: grid;
+  justify-items: center;
+  padding: 0 16px 48px;
+}
+
+.kid-card {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  width: min(100%, 720px);
+  margin-inline: auto;
+  padding: clamp(18px, 4vw, 40px);
+  border: 3px solid var(--ink);
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: 0 10px 0 var(--turmeric);
+  text-align: center;
+}
+
+.kid-button {
+  display: inline-grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 2.2rem;
+  text-decoration: none;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.kid-button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.kid-button.small {
+  width: 52px;
+  height: 52px;
+  font-size: 1.35rem;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.kid-button.main {
+  width: 108px;
+  height: 108px;
+  background: var(--turmeric);
+  font-size: 2.8rem;
+}
+
+.kid-button.live {
+  animation: pulse 1s infinite alternate;
+}
+
+.kid-button.pick {
+  outline: 5px solid var(--leaf);
+}
+
+@keyframes pulse {
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.kid-row,
+.grown {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+
+.grown {
+  padding-top: 14px;
+  border-top: 2px dashed var(--rule);
+  font-size: 0.95rem;
+}
+
+.kid-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.kid-tile {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  background: var(--turmeric-soft);
+  font-size: 4rem;
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+.kid-tile.add {
+  background: var(--paper);
+  border-style: dashed;
+}
+
+.kid-done {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  font-size: 1.8rem;
+}
+
+.kid-face {
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+.kid-stars {
+  font-size: 5rem;
+}
+
+.kid-read {
+  font-size: clamp(2.2rem, 7vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.kid-read .read {
+  background: var(--leaf-soft);
+  color: var(--leaf);
+}
+
+.kid-read .nearly {
+  background: var(--lit);
+}
+
+.kid-read .missed {
+  color: var(--kumkum);
+  text-decoration: underline wavy;
+}
+
+.kid-time {
+  width: 100%;
+  accent-color: var(--leaf);
+}
+
+.kid-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.kid-dots i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--rule);
+}
+
+.kid-dots i.on {
+  background: var(--leaf);
+}
+
+.kid-report {
+  padding: 18px;
+  border: 2px solid var(--rule);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.kid-report > * + * {
+  margin-top: 8px;
+}
+
+.roll {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 8px;
+}
+
+.roll button {
+  width: 100%;
+  min-height: 64px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.roll button b {
+  display: block;
+}
+
+.roll button:not([data-level="0"]) {
+  background: var(--turmeric-soft);
+}
+
+.mascot.cheer {
+  animation: hop 1.4s ease-in-out infinite;
+}
+
+@keyframes hop {
+  50% {
+    transform: translateY(-10px) rotate(-3deg);
+  }
+}

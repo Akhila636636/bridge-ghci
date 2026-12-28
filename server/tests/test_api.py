@@ -67,6 +67,10 @@ def test_students_see_machine_telugu_only_after_approval(client: TestClient, tex
     assert client.post(f"{base}/publish", json={"published": True}).status_code == 409
 
     client.post(f"{base}/approve", json={"targets": ["p1"]})
+    stories = [s["id"] for s in client.get(base).json()["stories"]]
+    assert stories and client.get(f"/api/chapters/{chapter}").json()["stories"] == [], "no child sees an unchecked story"
+    client.post(f"{base}/approve", json={"targets": stories})
+    assert len(client.get(f"/api/chapters/{chapter}").json()["stories"]) == len(stories)
     seen = client.get(f"/api/chapters/{chapter}").json()
     assert "పదార్థం" in str(seen["sections"][0]["blocks"][0])
     assert client.post(f"{base}/publish", json={"published": True}).json()["published"] is True

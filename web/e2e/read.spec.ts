@@ -4,7 +4,7 @@ import { expectAccessible, expectNoSidewaysScroll, fakeMicrophone, say, watchErr
 test("every page opens cleanly, fits the screen and passes the accessibility checks", async ({ page }) => {
   test.setTimeout(120_000);
   const errors = watchErrors(page);
-  for (const path of ["/", "/read/sound", "/access/sound", "/modes", "/foundation", "/custom", "/add", "/teacher", "/teacher/sound", "/study"]) {
+  for (const path of ["/", "/read/sound", "/access/sound", "/modes", "/foundation", "/custom", "/add", "/teacher", "/teacher/sound", "/study", "/words", "/foundation/grownups", "/foundation/class", "/study/access", "/study/levels", "/study/log"]) {
     await test.step(path, async () => {
       await page.goto(path);
       await expect(page.locator("h1").first()).toBeVisible();

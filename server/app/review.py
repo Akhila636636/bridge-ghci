@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from .quality import check
-from .schemas import Doubt, Line, Pack, Question, TextBlock
+from .schemas import Doubt, Example, Line, Pack, Question, Story, TextBlock
+from .stories import unknown_words
 
 
 def needs_review(pack: Pack) -> set[str]:
@@ -12,6 +13,8 @@ def needs_review(pack: Pack) -> set[str]:
     items |= {f.id for f in pack.figures() if f.description.en or f.description.te}
     items |= {q.id for s in pack.sections for q in s.questions if q.by == "ai"}
     items |= {d.id for d in pack.doubts if d.by == "ai"}
+    items |= {s.id for s in pack.stories}
+    items |= {e.id for s in pack.sections for e in s.examples if e.by == "ai"}
     return items
 
 
@@ -22,12 +25,17 @@ def settle(pack: Pack) -> Pack:
     pack.review.approved = approved
     pack.review.state = "approved" if waiting <= set(approved) else "pending"
     pack.warnings = {key: notes for key, notes in check(pack).items() if key not in approved}
+    for story in pack.stories:
+        if missing := unknown_words(pack, story):
+            pack.warnings[story.id] = [f"Children will not see this: {', '.join(missing[:6])} is not on the level {story.level} word list."]
     return pack
 
 
 def for_students(pack: Pack) -> Pack:
     """A published chapter as it is. Any other chapter without the parts nobody has checked."""
     pack.warnings = {}
+    # Stories are for children: only checked ones, and only ones that keep to their level's words.
+    pack.stories = [s for s in pack.stories if (pack.published or s.id in pack.review.approved) and not unknown_words(pack, s)]
     if pack.published:
         return pack
     hidden = needs_review(pack) - set(pack.review.approved)
@@ -40,8 +48,9 @@ def for_students(pack: Pack) -> Pack:
             if isinstance(block, TextBlock):
                 block.lines, block.gist = [Line() for _ in block.lines], ""
             else:
-                block.description.en = block.description.te = block.title.te = block.caption.te = ""
+                block.brief.en = block.brief.te = block.description.en = block.description.te = block.title.te = block.caption.te = ""
         section.questions = [q for q in section.questions if q.id not in hidden]
+        section.examples = [e for e in section.examples if e.id not in hidden]
         section.title.te = section.title.te if pack.review.state == "approved" else ""
     pack.doubts = [d for d in pack.doubts if d.id not in hidden]
     pack.held_back = True
@@ -80,9 +89,13 @@ def _replace(pack: Pack, target: str, change: dict[str, object]) -> None:
         for i, block in enumerate(section.blocks):
             if block.id != target:
                 continue
-            fields = ("lines", "gist") if isinstance(block, TextBlock) else ("title", "caption", "description")
+            fields = ("lines", "gist") if isinstance(block, TextBlock) else ("title", "caption", "description", "brief", "tactile")
             section.blocks[i] = type(block).model_validate({**block.model_dump(), **_only(change, *fields)})
             return
+        for i, example in enumerate(section.examples):
+            if example.id == target:
+                section.examples[i] = Example.model_validate({**example.model_dump(), **_only(change, "problem", "steps", "answer")})
+                return
         for i, question in enumerate(section.questions):
             if question.id == target:
                 section.questions[i] = Question.model_validate({**question.model_dump(), **_only(change, "en", "te")})
@@ -90,5 +103,9 @@ def _replace(pack: Pack, target: str, change: dict[str, object]) -> None:
     for i, doubt in enumerate(pack.doubts):
         if doubt.id == target:
             pack.doubts[i] = Doubt.model_validate({**doubt.model_dump(), **_only(change, "q", "a")})
+            return
+    for i, story in enumerate(pack.stories):
+        if story.id == target:
+            pack.stories[i] = Story.model_validate({**story.model_dump(), **_only(change, "title", "lines")})
             return
     raise Missing(target)

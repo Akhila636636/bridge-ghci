@@ -38,6 +38,22 @@ def good_replies(body: dict) -> dict:
     if shape == "QuestionReply":
         paragraph = prompt.split('id="')[1].split('"')[0]
         return {"questions": [{"paragraph": paragraph, "en": QUESTION, "te": QUESTION}] * 4}
+    if shape == "ExampleReply":
+        paragraph = prompt.split('id="')[1].split('"')[0]
+        return {
+            "examples": [
+                {
+                    "paragraph": paragraph,
+                    "problem_en": "How far is the container?",
+                    "problem_te": "కంటైనర్ ఎంత దూరంలో ఉంది?",
+                    "steps_en": ["Distance is speed times time."],
+                    "steps_te": ["దూరం = వేగం × సమయం."],
+                    "answer": "The container is 343 metres away.",
+                }
+            ]
+        }
+    if shape == "StoryReply":
+        return {"stories": [{"level": 2, "title": "గంట", "lines": ["గంట గాలి", "గంట చెవి"]}]}
     if shape == "DoubtReply":
         paragraph = prompt.split('id="')[1].split('"')[0]
         one = {"question_en": "Why?", "question_te": "ఎందుకు?", "other_ways": ["enduku"], "answer_te": "అందుకే.", "answer_en": "Because."}
@@ -168,3 +184,22 @@ def test_picks_a_service_from_the_settings(monkeypatch: pytest.MonkeyPatch) -> N
     assert (hosted := pick_service()) and hosted.name == "gemini" and hosted.key == "k"
     monkeypatch.setenv("BRIDGE_AI", "off")
     assert pick_service() is None
+
+
+def test_worked_examples_and_stories_stay_hidden_until_a_teacher_approves(settings: Settings, textbook: bytes) -> None:
+    client = desk(settings, good_replies)
+    added = upload(client, textbook)
+    assert finish(client, added["job"])["state"] == "done"
+    chapter = added["chapter"]
+
+    teacher = client.get(f"/api/teacher/chapters/{chapter}").json()
+    examples = [e["id"] for s in teacher["sections"] for e in s["examples"]]
+    stories = [s["id"] for s in teacher["stories"]]
+    assert len(examples) == len(teacher["sections"]) and stories
+    assert all(s["examples"] == [] for s in client.get(f"/api/chapters/{chapter}").json()["sections"])
+    assert client.get(f"/api/chapters/{chapter}").json()["stories"] == []
+
+    client.post(f"/api/teacher/chapters/{chapter}/approve", json={"targets": [*examples, *stories]})
+    student = client.get(f"/api/chapters/{chapter}").json()
+    assert all(len(s["examples"]) == 1 for s in student["sections"])
+    assert [s["id"] for s in student["stories"]] == stories

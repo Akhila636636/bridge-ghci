@@ -25,3 +25,6 @@ The Telugu clips for devices without a Telugu voice were made with [eSpeak NG](h
 React, Vite, wouter, TypeScript, Vitest, ESLint (MIT). Playwright (Apache 2.0). axe-core (MPL 2.0). FastAPI, Pydantic, Uvicorn, pdfplumber (MIT, BSD). HTTPX (BSD). pypdfium2 and PDFium (Apache 2.0, BSD). Pillow (MIT-CMU). Tesseract (Apache 2.0). ReportLab (BSD).
 
 The icons, the figures, the bell and the braid were drawn for Bridge.
+
+- Telugu Braille cells: the liblouis table `telugu.cti`, (c) National Institute for Visually Handicapped, LGPL 2.1 or later.
+- Recorded Foundation and English clips: made with eSpeak NG (GPL 3).

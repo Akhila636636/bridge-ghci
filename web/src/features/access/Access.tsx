@@ -6,7 +6,14 @@ import { useListener, canListen } from "../../lib/listen";
 import { plain, sentences } from "../../lib/marks";
 import { isText, type Block, type Both, type Lang, type Pack } from "../../lib/pack";
 import { hasVoice, setRate, speak, stop, usePlaying, type Utterance } from "../../lib/speech";
-import { useStore } from "../../lib/store";
+import { logIt, update, useStore } from "../../lib/store";
+import { speakFormula } from "../../engine/mathspeak";
+import { daisy } from "../../lib/daisy";
+import { download, epub } from "../../lib/epub";
+import { second, SECOND_NAME } from "../../lib/language";
+import { shuffled } from "../check/shuffle";
+import { brailleFiles, mp3Pack } from "./exports";
+import { rowsOf } from "../../lib/tables";
 import { Figure } from "../../figures/Figure";
 import { TermProvider } from "../../ui/Marked";
 import { Icon } from "../../ui/icons";
@@ -27,8 +34,9 @@ export default function Access({ id }: { id: string }) {
 }
 
 const SPEEDS = [0.7, 0.85, 0.95, 1.15, 1.35, 1.6];
+const NONE: string[] = [];
 const HELP = {
-  en: "You can say: read, stop, next, back, again, slower, faster, sections, or go to section two. You can also ask a doubt, like: what is an echo?",
+  en: "You can say: read, stop, next, back, next heading, next figure, next question, explain this figure, repeat that slowly, quiz me, bookmark this, my bookmarks, read the table, next cell, next row, slower, faster, or go to section two. You can also ask a doubt, like: what is an echo?",
   te: "మీరు ఇలా చెప్పవచ్చు: చదువు, ఆపు, తర్వాత, వెనక్కి, మళ్లీ, నెమ్మదిగా, త్వరగా, భాగాలు, మూడో భాగం. డౌట్ కూడా అడగవచ్చు: echo అంటే ఏమిటి?",
 };
 
@@ -55,13 +63,17 @@ function stopsIn(pack: Pack): Stop[] {
 
 function blockItems(pack: Pack, block: Block, lang: Lang): Utterance[] {
   if (!isText(block)) {
-    const spoken = lang === "te" && block.description.te && canSay(pack.audio[block.id]) ? "te" : "en";
-    const words = block.description[spoken] || block.caption[spoken] || block.title[spoken];
-    return [{ key: `${block.id}:figure`, lang: spoken, text: `${spoken === "te" ? "బొమ్మ" : "Figure"}. ${block.title[spoken]}. ${words}`, clip: spoken === "te" ? pack.audio[block.id] : undefined }];
+    // By default one sentence; "explain this figure" gives the whole description.
+    const spoken = lang === "te" && block.brief?.te && canSay() ? "te" : "en";
+    const words = block.brief?.[spoken] || block.description[spoken] || block.caption[spoken] || block.title[spoken];
+    return [{ key: `${block.id}:figure`, lang: spoken, text: `${spoken === "te" ? (second() === "hi" ? "चित्र" : "బొమ్మ") : "Figure"}. ${block.title[spoken]}. ${words}` }];
   }
-  if (lang === "te" && block.lines.some((l) => l.te) && canSay(pack.audio[block.id])) return readBlock(pack, block, "standard", "te");
-  const items = readBlock(pack, block, "original", "en");
-  return block.equation ? [...items, { key: `${block.id}:eq`, lang: "en", text: block.equation.spoken.en || block.equation.text }] : items;
+  const te = lang === "te" && block.lines.some((l) => l.te) && canSay(pack.audio[block.id]);
+  const items = readBlock(pack, block, te ? "standard" : "original", te ? "te" : "en");
+  if (!block.equation) return items;
+  const voice: Lang = te && hasVoice("te") ? "te" : "en";
+  const formula = block.equation.spoken[voice] || speakFormula(block.equation.text, second() === "hi" ? "en" : voice);
+  return [...items, { key: `${block.id}:eq`, lang: voice, text: formula }];
 }
 
 /**
@@ -82,8 +94,14 @@ function ByEar({ pack }: { pack: Pack }) {
   const [answer, setAnswer] = useState<{ para: string; page: number } | null>(null);
   const playing = usePlaying();
   const run = useRef(0);
+  const marks = useStore((s) => s.bookmarks[pack.id] ?? NONE);
+  const last = useRef<Utterance[]>([]);
+  const cell = useRef<{ id: string; row: number; col: number } | null>(null);
+  const quiz = useRef<{ list: Pack["sections"][number]["questions"]; at: number; right: number } | null>(null);
+  const bookmarkNext = useRef(0);
 
   useEffect(() => {
+    logIt("access", "opened", pack.id);
     document.title = `${pack.title.en}, by ear · Bridge`;
     setRate(SPEEDS[2]!);
     return () => {
@@ -102,7 +120,8 @@ function ByEar({ pack }: { pack: Pack }) {
       for (let i = index; i < stops.length; i++) {
         setAt(i);
         document.getElementById(`ear-${stops[i]!.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
-        const ok = await speak(stops[i]!.items(voice));
+        last.current = stops[i]!.items(voice);
+        const ok = await speak(last.current);
         if (run.current !== mine) return;
         if (!ok) break;
       }
@@ -123,7 +142,8 @@ function ByEar({ pack }: { pack: Pack }) {
       pause();
       const voice: Lang = lang === "te" && words.te !== "" && canSay(clip) ? "te" : "en";
       setSaid(lang === "te" && words.te ? words.te : words.en);
-      void speak([{ key: "tell", lang: voice, text: words[voice], clip: voice === "te" ? clip : undefined }]);
+      last.current = [{ key: "tell", lang: voice, text: words[voice], clip: voice === "te" ? clip : undefined }];
+      void speak(last.current);
     },
     [pause, lang],
   );
@@ -138,6 +158,126 @@ function ByEar({ pack }: { pack: Pack }) {
   const moveTo = (index: number) => {
     setSaid("");
     void readFrom(Math.min(stops.length - 1, Math.max(0, index)), lang);
+  };
+
+  const en = (text: string) => tell({ en: text, te: "" });
+
+  /** Move to a place and say it, without reading on to the end of the chapter. */
+  const visit = (index: number) => {
+    if (index < 0) return false;
+    setAt(index);
+    const target = document.getElementById(`ear-${stops[index]!.id}`);
+    target?.scrollIntoView({ block: "center" });
+    pause();
+    last.current = stops[index]!.items(lang);
+    setSaid(last.current.map((u) => u.text).join(" "));
+    void speak(last.current);
+    return true;
+  };
+
+  const after = (match: (s: Stop) => boolean) => {
+    const next = stops.findIndex((s, i) => i > at && match(s));
+    return next >= 0 ? next : stops.findIndex(match);
+  };
+  const blockOf = (id: string) => pack.sections.flatMap((s) => s.blocks).find((b) => b.id === id);
+  const isFigure = (s: Stop) => blockOf(s.id)?.kind === "figure";
+  const isHeading = (s: Stop) => s.id === s.section;
+  const jump = (what: "heading" | "figure" | "question") => {
+    logIt("access", `next ${what}`);
+    if (what === "heading") return visit(after(isHeading));
+    if (what === "figure") return visit(after(isFigure)) || en("This chapter has no figures.");
+    if (!quiz.current) return startQuiz();
+    return askQuestion(quiz.current.at + 1);
+  };
+
+  const askQuestion = (n: number) => {
+    const q = quiz.current!;
+    if (n >= q.list.length) {
+      quiz.current = null;
+      return en(`Quiz finished. You got ${q.right} out of ${q.list.length}.`);
+    }
+    q.at = n;
+    const text = q.list[n]!.en;
+    const order = shuffled(text.options.length, `${q.list[n]!.id}ear`);
+    return en(`Question ${n + 1}. ${text.stem} ${order.map((o, i) => `Option ${i + 1}: ${text.options[o]}.`).join(" ")} Say one, two, three or four.`);
+  };
+
+  function startQuiz() {
+    const section = pack.sections.find((s) => s.id === stops[at]!.section)!;
+    if (!section.questions.length) return en("There are no questions for this section yet.");
+    logIt("access", "quiz", section.id);
+    quiz.current = { list: section.questions, at: 0, right: 0 };
+    return askQuestion(0);
+  }
+
+  const reply = (number: number) => {
+    const q = quiz.current;
+    if (!q) return en("Say quiz me to start a quiz.");
+    const question = q.list[q.at]!;
+    const order = shuffled(question.en.options.length, `${question.id}ear`);
+    const right = order[number - 1] === 0;
+    if (right) q.right++;
+    logIt("access", "quiz answer", `${question.id} ${right ? "right" : "wrong"}`);
+    const verdict = right ? "Right." : `Not this one. The answer is: ${question.en.options[0]}.`;
+    const why = `${verdict} ${question.en.why}`;
+    if (q.at + 1 >= q.list.length) {
+      quiz.current = null;
+      return en(`${why} Quiz finished. You got ${q.right} out of ${q.list.length}.`);
+    }
+    return en(`${why} Say next question.`);
+  };
+
+  const explain = () => {
+    const here = blockOf(current.id);
+    const figure = here?.kind === "figure" ? here : blockOf(stops[after(isFigure)]?.id ?? "");
+    if (!figure || figure.kind !== "figure") return en("This chapter has no figures.");
+    setAt(stops.findIndex((s) => s.id === figure.id));
+    document.getElementById(`ear-${figure.id}`)?.scrollIntoView({ block: "center" });
+    return tell({ en: figure.description.en || figure.caption.en, te: figure.description.te }, pack.audio[figure.id]);
+  };
+
+  const table = (move: "open" | "next" | "back" | "row") => {
+    const figures = stops.map((s, i) => [blockOf(s.id), i] as const).filter(([b]) => b?.kind === "figure" && rowsOf(b).length);
+    if (!cell.current || move === "open") {
+      const found = figures.find(([, i]) => i >= at) ?? figures[0];
+      if (!found) return en("This chapter has no tables.");
+      cell.current = { id: found[0]!.id, row: 0, col: 0 };
+      setAt(found[1]);
+    }
+    const block = blockOf(cell.current.id);
+    if (block?.kind !== "figure") return;
+    const rows = rowsOf(block);
+    let { row, col } = cell.current;
+    if (move === "next" && ++col >= rows[row]!.length) {
+      row++;
+      col = 0;
+    }
+    if (move === "back" && --col < 0) {
+      row--;
+      col = rows[0]!.length - 1;
+    }
+    if (move === "row") {
+      row++;
+      col = 0;
+    }
+    if (row >= rows.length || row < 0) return en(row < 0 ? "Start of the table." : "End of the table.");
+    cell.current = { id: block.id, row, col };
+    const where = `Row ${row + 1}, column ${col + 1}.`;
+    const size = move === "open" ? `Table with ${rows.length} rows and ${rows[0]!.length} columns. Say next cell or next row. ` : "";
+    return en(`${size}${where} ${row > 0 ? `${rows[0]![col]}: ` : ""}${rows[row]![col] || "empty"}`);
+  };
+
+  const toggleBookmark = (id = current.id) => {
+    const had = marks.includes(id);
+    update((s) => ({ ...s, bookmarks: { ...s.bookmarks, [pack.id]: had ? marks.filter((m) => m !== id) : [...marks, id] } }));
+    logIt("access", had ? "bookmark removed" : "bookmark", id);
+    return en(had ? "Bookmark removed." : "Bookmark saved.");
+  };
+
+  const goToBookmark = () => {
+    const places = marks.map((m) => stops.findIndex((s) => s.id === m)).filter((i) => i >= 0);
+    if (!places.length) return en("You have no bookmarks. Say bookmark this to make one.");
+    visit(places[bookmarkNext.current++ % places.length]!);
   };
 
   const listener = useListener((text) => {
@@ -184,6 +324,39 @@ function ByEar({ pack }: { pack: Pack }) {
         return tell(HELP);
       case "open":
         return moveTo(stops.findIndex((s) => s.id === command.section));
+      case "nextFigure":
+        return void jump("figure");
+      case "nextHeading":
+        return void jump("heading");
+      case "nextQuestion":
+        return void jump("question");
+      case "quiz":
+        return void startQuiz();
+      case "endQuiz":
+        quiz.current = null;
+        return en("Quiz stopped.");
+      case "answer":
+        return void reply(command.number);
+      case "explain":
+        return void explain();
+      case "repeatSlowly": {
+        changeSpeed(-1);
+        const again = last.current.length ? last.current : current.items(lang);
+        pause();
+        return void speak(again);
+      }
+      case "bookmark":
+        return void toggleBookmark();
+      case "bookmarks":
+        return void goToBookmark();
+      case "table":
+        return void table("open");
+      case "nextCell":
+        return void table("next");
+      case "backCell":
+        return void table("back");
+      case "nextRow":
+        return void table("row");
     }
   });
 
@@ -212,6 +385,42 @@ function ByEar({ pack }: { pack: Pack }) {
               ))}
             </ol>
           </nav>
+          <details className="access-more">
+            <summary>Save this chapter, and bookmarks</summary>
+            <div className="row">
+              <button type="button" className="button quiet" onClick={() => download(`${pack.id}.epub`, epub(pack), "application/epub+zip")}>
+                Book for a reader (EPUB)
+              </button>
+              {Object.keys(pack.audio).length > 0 && (
+                <button type="button" className="button quiet" onClick={() => void mp3Pack(pack)}>
+                  Audio pack (MP3)
+                </button>
+              )}
+              <Link href={`/worksheet/${pack.id}`} className="button quiet">
+                Worksheet to print
+              </Link>
+              <button type="button" className="button quiet" onClick={() => download(`${pack.id}.daisy.zip`, daisy(pack), "application/zip")}>
+                Book for a reader (DAISY)
+              </button>
+              {brailleFiles(pack).map((file) => (
+                <a key={file.href} className="button quiet" href={file.href} download>
+                  {file.name}
+                </a>
+              ))}
+            </div>
+            {marks.length > 0 && (
+              <ul className="access-marks">
+                {marks.map((m) => {
+                  const block = blockOf(m);
+                  return (
+                    <li key={m}>
+                      <a href={`#ear-${m}`}>{block ? (block.kind === "figure" ? block.title.en : `Page ${block.page}: ${plain(block.original, pack.glossary).slice(0, 60)}`) : pack.sections.find((s) => s.id === m)?.title.en}</a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </details>
           {pack.sections.map((section, i) => (
             <section key={section.id} aria-labelledby={`ear-${section.id}`}>
               <h2 id={`ear-${section.id}`} tabIndex={-1} className={current.id === section.id && reading ? "now" : ""}>
@@ -223,7 +432,18 @@ function ByEar({ pack }: { pack: Pack }) {
                   return (
                     <figure key={block.id} id={`ear-${block.id}`} className={now ? "now" : ""} aria-labelledby={`ear-${block.id}-title`}>
                       <h3 id={`ear-${block.id}-title`}>Figure: {block.title.en}</h3>
+                      {block.brief?.en && <p><strong>{block.brief.en}</strong></p>}
                       <p>{block.description.en || block.caption.en || "This figure has no description yet. Ask your teacher about it."}</p>
+                      {rowsOf(block).length > 0 && (
+                        <table className="ear-table">
+                          <caption className="sr">{block.title.en}</caption>
+                          <tbody>
+                            {rowsOf(block).map((row, r) => (
+                              <tr key={r}>{row.map((value, c) => (r === 0 ? <th key={c} scope="col">{value}</th> : <td key={c}>{value}</td>))}</tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
                       <details>
                         <summary>Show the picture</summary>
                         <Figure block={block} />
@@ -244,6 +464,18 @@ function ByEar({ pack }: { pack: Pack }) {
                   </div>
                 );
               })}
+              {section.examples?.map((ex) => (
+                <section key={ex.id} id={`ear-${ex.id}`} className="worked" aria-labelledby={`ear-${ex.id}-title`}>
+                  <h3 id={`ear-${ex.id}-title`}>Worked example: {ex.answer}</h3>
+                  <p>{ex.problem.en}</p>
+                  <ol>
+                    {ex.steps.map((step, n) => (
+                      <li key={n}>{step.en}</li>
+                    ))}
+                  </ol>
+                  <p><strong>Answer:</strong> {ex.answer}</p>
+                </section>
+              ))}
               <Check pack={pack} section={section} next={pack.sections[i + 1]} onNext={() => document.getElementById(`ear-${pack.sections[i + 1]?.id ?? section.id}`)?.focus()} onRevisit={(para) => document.getElementById(`ear-${para}`)?.scrollIntoView({ block: "center" })} />
             </section>
           ))}
@@ -289,8 +521,20 @@ function ByEar({ pack }: { pack: Pack }) {
             )}
           </div>
           <div className="player-row small">
+            <button type="button" className="link" onClick={() => jump("heading")}>
+              Next heading
+            </button>
+            <button type="button" className="link" onClick={() => jump("figure")}>
+              Next figure
+            </button>
+            <button type="button" className="link" onClick={() => jump("question")}>
+              Next question
+            </button>
+            <button type="button" className="link" aria-pressed={marks.includes(current.id)} onClick={() => toggleBookmark()}>
+              {marks.includes(current.id) ? "Remove bookmark" : "Bookmark"}
+            </button>
             <button type="button" className="link" aria-pressed={lang === "te"} onClick={() => (pause(), setLang(lang === "te" ? "en" : "te"))}>
-              Voice: {lang === "te" ? "Telugu" : "English"}
+              Voice: {lang === "te" ? SECOND_NAME[second()] : "English"}
             </button>
             <button type="button" className="link" onClick={() => changeSpeed(-1)} disabled={speed === 0}>
               Slower

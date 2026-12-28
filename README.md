@@ -16,6 +16,8 @@ python start.py
 
 On a Mac, type `python3`. The first start takes a minute or two, then your browser opens Bridge. There is no account and no key to set up. With Docker, `docker compose up` does the same.
 
+On Windows, keep the folder somewhere with a short path, such as `C:\bridge`. Deep folders can stop Python packages from loading, and `start.py` says so if that happens.
+
 ## Five minutes with Bridge
 
 1. **Read.** Open the Sound chapter. Telugu stands beside every paragraph. Tap an underlined word such as *compression* for its Telugu name and meaning.
@@ -29,11 +31,15 @@ On a Mac, type `python3`. The first start takes a minute or two, then your brows
 
 | Part | State |
 | --- | --- |
-| Bridge: side by side reading, word cards, reading levels, checks, fading Telugu, doubts by voice or typing | Works |
-| Access: the same chapter by ear, by heading and by voice command, with every figure in words | Works, basic version |
-| Adding a chapter from a PDF or a photo, and the teacher's desk | Works |
-| Reading test for students, with a spreadsheet export | Works |
-| Foundation for Classes 3 to 5, and making your own mode | Mockup. You can click through it, and it says so on screen |
+| Bridge: side by side reading, word cards, reading levels, checks, fading Telugu, doubts, word revision | Works |
+| Hindi instead of Telugu | First section of the sample chapter only |
+| Worked examples with the working in English and Telugu (teacher-approved for an uploaded chapter) | Works. The sample chapter has three, written by us, not checked by a Telugu teacher |
+| Access: by ear, heading, figure, question and table cell; voice quiz; bookmarks; EPUB, DAISY, MP3 and Braille files | Works. Not tried with TalkBack, NVDA or a braille reader |
+| Foundation: child profiles, placement, read-along, stories, offline pack, weekly voice message, class placement | Works. Not tried with children; speech recognition on their voices is unmeasured |
+| Before-and-after tests for all three, and a session log | Works. No test has been run yet |
+| Sarvam Vision for photos and scans (when `SARVAM_API_KEY` is set) | Written against the published API; not tried with a real key |
+| One uploaded chapter in all three modes (`/chapter/<id>`), with teacher-checked stories | Works. Without an AI model the stories are simple practice sheets |
+| Your own mode: reading level, letter size and spacing, saved on this device and applied to the reader | Works. Sending a mode to a class needs a server, not built yet |
 
 ## Does it need AI to run?
 
