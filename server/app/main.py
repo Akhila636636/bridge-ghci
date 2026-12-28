@@ -369,7 +369,7 @@ def _load_samples(store: Store, folder: Path) -> dict[str, Term]:
             continue
         words |= pack.glossary
         if not store.was_edited(pack.id):
-            store.save(pack)
+            store.save(review.settle(pack))
     return words
 
 

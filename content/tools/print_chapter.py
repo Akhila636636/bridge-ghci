@@ -93,7 +93,7 @@ def print_chapter(pack: dict, target: Path, plain: Callable[[str], str]) -> None
         for block in section["blocks"]:
             if block["kind"] == "figure":
                 story.append(KeepTogether([Spacer(1, 4), figure(block), Spacer(1, 4),
-                                           Paragraph(f"Figure: {block['title']['en']}. {block['caption']['en']}", CAPTION)]))
+                                           Paragraph(f"Figure: {block['title']['en'].rstrip('?')}. {block['caption']['en']}", CAPTION)]))
             else:
                 story.append(Paragraph(plain(block["original"]), BODY))
     story += [Spacer(1, 18), Paragraph(

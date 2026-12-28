@@ -23,6 +23,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 from print_chapter import print_chapter  # noqa: E402
+from save_review import parts  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "content" / "sound"
@@ -83,6 +84,19 @@ def spoken_clips(pack: dict) -> dict[str, str]:
     return clips
 
 
+def apply_corrections(pack: dict) -> dict:
+    """Put a teacher's saved corrections on top of the draft. See save_review.py."""
+    file = SOURCE / "corrections.json"
+    if not file.exists():
+        return {"changed": {}, "added": [], "approved": []}
+    corrections = json.loads(file.read_text("utf-8"))
+    everything = parts(pack)
+    for name, change in corrections["changed"].items():
+        everything[name].update(change)
+    pack["doubts"] += corrections["added"]
+    return corrections
+
+
 def build(audio: bool) -> None:
     pack = yaml.safe_load((SOURCE / "chapter.yaml").read_text("utf-8"))
     pack["doubts"] = yaml.safe_load((SOURCE / "doubts.yaml").read_text("utf-8"))
@@ -95,12 +109,13 @@ def build(audio: bool) -> None:
     where: dict[str, int] = {}
     for section in pack["sections"]:
         for block in section["blocks"]:
-            probe = block["title"]["en"] if block["kind"] == "figure" else plain(block["original"], glossary)
+            probe = block["title"]["en"].rstrip("?") if block["kind"] == "figure" else plain(block["original"], glossary)
             block["page"] = where[block["id"]] = page_of(probe, pages)
         section["page"] = section["blocks"][0]["page"]
     for doubt in pack["doubts"]:
         doubt["page"] = where[doubt["para"]]
 
+    corrections = apply_corrections(pack)
     pack |= {
         "schema": 1,
         "version": 1,
@@ -109,9 +124,13 @@ def build(audio: bool) -> None:
         "published": True,
         "pdf_sha256": hashlib.sha256(pdf.read_bytes()).hexdigest(),
         "written_by": "Drafted with a generative AI assistant from the source chapter",
-        "review": {"state": "pending", "approved": []},
+        "review": {"state": "pending", "approved": corrections["approved"]},
         "audio": {},
     }
+
+    drafted = {name for name in parts(pack) if not name.startswith("t.")}
+    if drafted <= set(corrections["approved"]):
+        pack["review"]["state"] = "approved"
 
     folder = PACKS / pack["id"]
     folder.mkdir(parents=True, exist_ok=True)
@@ -124,7 +143,9 @@ def build(audio: bool) -> None:
         for key, text in spoken_clips(pack).items():
             speak(text, folder / f"{key}.mp3")
     for clip in sorted(folder.glob("*.mp3")):
-        pack["audio"][clip.stem] = f"packs/{pack['id']}/{clip.name}"
+        # An old recording must not say what a teacher has corrected.
+        if audio or clip.stem.removesuffix(".gist") not in corrections["changed"]:
+            pack["audio"][clip.stem] = f"packs/{pack['id']}/{clip.name}"
 
     out = PACKS / f"{pack['id']}.json"
     out.write_text(json.dumps(pack, ensure_ascii=False, separators=(",", ":")), "utf-8")
