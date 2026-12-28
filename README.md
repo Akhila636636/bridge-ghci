@@ -98,8 +98,11 @@ make e2e     # the whole app in Chromium, at phone and computer size
 make eval    # how well doubts find their answers
 ```
 
-- **Whole app:** 21 journeys, each at two screen sizes: reading, checks, fading, voice (with a simulated microphone), uploads, bad files, the teacher's review, no connection, a slow connection, a failing server, and the reading test. Every page also goes through the axe accessibility checks (WCAG 2.2 AA rules), and the main ones again in high contrast at the largest text size.
-- **Doubts:** on 57 new doubts in Telugu, mixed Telugu and English, 41 of the 45 that the chapter covers reached the right answer (17 at once, 24 in a choice of up to three). None got a wrong answer. Of 12 doubts from outside the chapter, 11 were refused and 1 was pointed to a passage. These doubts were written with AI, not collected from students.
+- **Whole app:** 22 journeys, each at two screen sizes: reading, checks, fading, voice (with a simulated microphone), uploads, bad files, the teacher's review, no connection, a slow connection, a failing server, and the reading test. Every page also goes through the axe accessibility checks (WCAG 2.2 AA rules), and the main ones again in high contrast at the largest text size.
+- **Doubts:** we wrote 57 new doubts in Telugu, English and a mix, after the matching was finished.
+  - 45 are covered by the chapter. 41 reached the right answer: 17 at once and 24 in a choice of up to three. The other 4 did not: 3 were told the chapter does not cover it, and 1 was offered two other answers. Nobody was shown a wrong answer as the answer.
+  - 12 are not covered. 11 were refused. The other one, "kinetic energy formula enti", got the book's own paragraph that mentions kinetic energy, marked as a mention that may not answer it. We left the matching as it was, because changing it for a test question would spoil the test.
+  - The doubts were written with AI, not collected from students.
 
 **Not tested yet.** No live AI model, no real Telugu speech through a microphone, no TalkBack or NVDA session with a blind user, no Telugu teacher's check and no student test has been done. The Docker files have not been run. The [student test kit](docs/student-test) is ready to use.
 

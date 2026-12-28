@@ -114,6 +114,15 @@ test("a doubt outside the chapter is refused and reaches the teacher", async ({ 
   await expect(page.getByText("Your teacher will see this doubt.")).toBeVisible();
 });
 
+test("a word the chapter only mentions gets its paragraph, marked as a mention, and the teacher", async ({ page }) => {
+  await page.goto("/read/sound");
+  await page.getByRole("button", { name: "Ask a doubt" }).click();
+  await page.getByLabel("Type your doubt").fill("kinetic energy formula enti");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("It may not answer your doubt.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send it to the teacher" })).toBeVisible();
+});
+
 test("a blocked or missing microphone says what to do", async ({ page }) => {
   await fakeMicrophone(page);
   await page.goto("/read/sound");

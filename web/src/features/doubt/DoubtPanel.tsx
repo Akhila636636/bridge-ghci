@@ -56,6 +56,22 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
     onShow(para);
   };
 
+  /** Offered whenever Bridge has no prepared answer. */
+  const toTeacher = (
+    <>
+      {kept === "yes" ? (
+        <p className="notice">{words("Your teacher will see this doubt. Your name is not sent.")}</p>
+      ) : (
+        <div>
+          <button type="button" className="button quiet" disabled={kept === "sending"} onClick={() => void send()}>
+            {words("Send it to the teacher")}
+          </button>
+        </div>
+      )}
+      {kept === "failed" && <p className="notice">{words("It could not be sent from here. Write it down and ask in class.")}</p>}
+    </>
+  );
+
   const here = new Set(section.blocks.map((b) => b.id));
   const common = pack.doubts.filter((d) => here.has(d.para)).slice(0, 4);
 
@@ -126,11 +142,12 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
             {reply.answer.kind === "answer" && <Prepared pack={pack} doubt={reply.answer.doubt} onShow={show} />}
             {reply.answer.kind === "passage" && (
               <>
-                <p>{words("This part of the chapter talks about it.")}</p>
+                <p>{words("The chapter mentions this here. It may not answer your doubt.")}</p>
                 <blockquote className="passage" lang="en">
                   {reply.answer.text}
                 </blockquote>
                 <Where page={reply.answer.page} onShow={() => show((reply.answer as { para: string }).para)} />
+                {toTeacher}
               </>
             )}
             {reply.answer.kind === "choose" && (
@@ -157,16 +174,7 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
               <>
                 <h3>{words("This is not in the chapter.")}</h3>
                 <p>{words("Bridge only answers from the pages in front of you, so it will not guess.")}</p>
-                {kept === "yes" ? (
-                  <p className="notice">{words("Your teacher will see this doubt. Your name is not sent.")}</p>
-                ) : (
-                  <div>
-                    <button type="button" className="button quiet" disabled={kept === "sending"} onClick={() => void send()}>
-                      {words("Send it to the teacher")}
-                    </button>
-                  </div>
-                )}
-                {kept === "failed" && <p className="notice">{words("It could not be sent from here. Write it down and ask in class.")}</p>}
+                {toTeacher}
               </>
             )}
             <button type="button" className="button" onClick={again}>

@@ -75,7 +75,7 @@ const TELUGU = {
   "In this section": "ఈ భాగంలో",
   "Language you will speak": "మీరు మాట్లాడే భాష",
   "Your browser turns speech into text using its own online service. Bridge does not keep the recording.": "మీ browser తన online service తో మాటలను అక్షరాలుగా మారుస్తుంది. Bridge రికార్డింగ్ దాచుకోదు.",
-  "This part of the chapter talks about it.": "పాఠంలోని ఈ భాగం దీని గురించి చెబుతుంది.",
+  "The chapter mentions this here. It may not answer your doubt.": "పాఠంలో ఇక్కడ దీని ప్రస్తావన ఉంది. ఇది మీ డౌట్‌కి పూర్తి జవాబు కాకపోవచ్చు.",
   "This is not in the chapter.": "ఇది ఈ పాఠంలో లేదు.",
   "Bridge only answers from the pages in front of you, so it will not guess.": "Bridge మీ ముందున్న పేజీల నుంచే జవాబిస్తుంది. ఊహించి చెప్పదు.",
   "Your teacher will see this doubt. Your name is not sent.": "మీ టీచర్ ఈ డౌట్ చూస్తారు. మీ పేరు పంపలేదు.",
