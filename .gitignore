@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.db
+*.db-*
+.env
+web/test-results/
+web/playwright-report/
+# Chapters you upload stay on your machine. Textbooks are often copyrighted.
+data/

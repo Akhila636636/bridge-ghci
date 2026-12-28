@@ -1,0 +1,320 @@
+/*
+ * The colours come from a Telugu doorstep on a festival morning: turmeric on
+ * the threshold, kumkum dots, white rice-flour lines and mango leaves.
+ * Turmeric always means Telugu. Nothing else in the interface uses it.
+ */
+@property --telugu {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 48%;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --wash: #f5f2f0;
+  --rule: #e4ddd8;
+  --ink: #1b1411;
+  --ink-soft: #5e524c;
+  --turmeric: #ffc72c;
+  --turmeric-soft: #ffe7a0;
+  --turmeric-line: #d99e00;
+  --on-turmeric-soft: #54400a;
+  --kumkum: #a3122e;
+  --kumkum-deep: #7b0b20;
+  --on-kumkum: #ffffff;
+  --leaf: #1c6838;
+  --leaf-soft: #e3f1e6;
+  --lit: #fff0c2;
+  --lit-telugu: #ffdd7a;
+  --sans: "Anek Telugu Variable", "Noto Sans Telugu", system-ui, sans-serif;
+  --serif: "Literata Variable", Georgia, serif;
+  --size: 1;
+  --gutter: clamp(18px, 5vw, 72px);
+  --bar: 60px;
+  --quick: 160ms;
+  --slow: 700ms;
+}
+
+:root[data-contrast="high"] {
+  color-scheme: dark;
+  --paper: #000000;
+  --wash: #1a1a1a;
+  --rule: #8a8a8a;
+  --ink: #ffffff;
+  --ink-soft: #f0f0f0;
+  --turmeric: #2b2100;
+  --turmeric-soft: #2b2100;
+  --turmeric-line: #ffd84d;
+  --on-turmeric-soft: #ffe88a;
+  --kumkum: #ffd84d;
+  --kumkum-deep: #ffe88a;
+  --on-kumkum: #000000;
+  --leaf: #7dff9e;
+  --leaf-soft: #06260f;
+  --lit: #4a3a00;
+  --lit-telugu: #6b5400;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: calc(var(--bar) + 20px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 calc(1.0625rem * var(--size)) / 1.55 var(--sans);
+  overflow-x: clip;
+}
+
+:lang(te) {
+  font-family: var(--sans);
+  line-height: 1.75;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+[data-contrast="high"] :focus-visible {
+  outline-color: var(--turmeric-line);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 48px;
+  /* Anek leaves room below the line for Telugu, so Latin words sit high without this. */
+  padding: 0.72em 1.25em 0.45em;
+  border-radius: 10px;
+  background: var(--kumkum);
+  color: var(--on-kumkum);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: background var(--quick);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--kumkum-deep);
+}
+
+.button:disabled {
+  background: var(--rule);
+  color: var(--ink-soft);
+}
+
+.button.quiet {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.button.quiet:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.link {
+  color: var(--kumkum);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  min-height: 32px;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex: none;
+}
+
+.icon-button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.small {
+  font-size: 0.9375em;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: fixed;
+  z-index: 50;
+  top: 8px;
+  left: 8px;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.stack > * + * {
+  margin-top: var(--gap, 1em);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6em 0.8em;
+  border: 2px solid var(--ink-soft);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+label {
+  font-weight: 600;
+}
+
+.notice {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--wash);
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.1em 0.6em;
+  border-radius: 6px;
+  background: var(--wash);
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.page {
+  min-height: 100dvh;
+}
+
+.narrow {
+  width: min(100% - 2 * var(--gutter), 760px);
+  margin-inline: auto;
+}
+
+.wide {
+  margin-inline: clamp(20px, 3vw, 48px);
+}
+
+.loading {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  min-height: 60dvh;
+  padding: var(--gutter);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

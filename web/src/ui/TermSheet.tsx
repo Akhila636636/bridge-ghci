@@ -1,0 +1,34 @@
+import type { Pack } from "../lib/pack";
+import { Icon } from "./icons";
+import { ReadAloud } from "./ReadAloud";
+import { Sheet } from "./Sheet";
+
+/** One technical word: how to say it, its Telugu name, and what it means. */
+export function TermSheet({ pack, id, onClose }: { pack: Pack; id: string | null; onClose: () => void }) {
+  const term = id ? pack.glossary[id] : undefined;
+  const clip = id ? pack.audio[`t.${id}`] : undefined;
+  return (
+    <Sheet open={Boolean(term)} onClose={onClose} title={<span lang="en">{term?.en}</span>}>
+      {term && (
+        <div className="term-card">
+          <div className="term-say">
+            <p lang="te" className="term-script">
+              {term.script}
+            </p>
+            <ReadAloud lang="en" prefix="term:en" items={() => [{ key: "term:en", lang: "en", text: term.en.replace(/ \(.*\)$/, "") }]} />
+          </div>
+          <dl className="term-telugu" lang="te">
+            <dt>
+              {term.te} <span lang="te-Latn">{term.roman}</span>
+            </dt>
+            <dd>{term.meaning_te}</dd>
+            <ReadAloud lang="te" prefix="term:te" items={() => [{ key: "term:te", lang: "te", text: `${term.te}. ${term.meaning_te}`, clip }]} />
+          </dl>
+          <p lang="en" className="term-english">
+            <Icon name="text" size={20} /> {term.meaning_en}
+          </p>
+        </div>
+      )}
+    </Sheet>
+  );
+}

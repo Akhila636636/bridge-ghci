@@ -1,0 +1,254 @@
+# Approved answers for the sample chapter. A student's spoken or typed doubt is
+# matched to one of these. Nothing is written by AI while the student waits.
+- id: d1
+  para: p1
+  q: { en: "How do we hear a sound?", te: "మనకు ధ్వని ఎలా వినిపిస్తుంది?" }
+  ask: [manaku sound ela vinipistundi, manam ela vintam, chevi ela pani chestundi, sound చెవికి ఎలా చేరుతుంది, how does the ear work, how do ears hear sound, మనం ఎలా వింటాం]
+  a:
+    te: ధ్వని pulse మన చెవిలోకి వెళ్లి eardrum (కర్ణభేరి) ను కదిలిస్తుంది. అలా మనకు వినిపిస్తుంది.
+    en: A sound pulse enters the ear and makes the eardrum vibrate. That is how we hear.
+- id: d2
+  para: p1
+  q: { en: "What is a pulse?", te: "Pulse అంటే ఏమిటి?" }
+  ask: [pulse ante enti, pulse meaning, what does pulse mean, పల్స్ అంటే ఏంటి, pulse అంటే అర్థం]
+  a:
+    te: గాలిలో ముందుకు కదిలే ఒకే ఒక్క తోపును pulse అంటారు. ఒకదాని వెనుక ఒకటి చాలా pulses వస్తే అది wave.
+    en: A pulse is one single push that moves through the air. Many pulses, one after another, make a wave.
+- id: d3
+  para: p2
+  q: { en: "Why is sound called a longitudinal wave?", te: "ధ్వనిని longitudinal wave అని ఎందుకు అంటారు?" }
+  ask: [longitudinal wave ante enti, sound longitudinal wave enduku, longitudinal అంటే ఏమిటి, what is a longitudinal wave, లాంగిట్యూడినల్ వేవ్ అంటే ఏంటి, అనుదైర్ఘ్య తరంగం అంటే ఏమిటి]
+  a:
+    te: ధ్వని వెళ్లే దిశలోనే గాలి కణాలు ముందుకు వెనక్కి కదులుతాయి. అలాంటి తరంగాన్ని longitudinal wave అంటారు.
+    en: The air particles move back and forth along the same line the sound travels. A wave like that is a longitudinal wave.
+- id: d4
+  para: p2
+  q: { en: "What is the difference between compression and rarefaction?", te: "Compression కు rarefaction కు తేడా ఏమిటి?" }
+  ask: [compression ki rarefaction ki difference enti, compression rarefaction teda, difference between compression and rarefaction, compression and rarefaction difference, సంపీడనం విరళీకరణం తేడా, కంప్రెషన్ రేర్‌ఫ్యాక్షన్ తేడా ఏంటి]
+  a:
+    te: Compression లో గాలి కణాలు దగ్గరగా ఉంటాయి, pressure ఎక్కువ. Rarefaction లో కణాలు దూరంగా ఉంటాయి, pressure తక్కువ.
+    en: In a compression the particles are close together and the pressure is high. In a rarefaction they are spread apart and the pressure is low.
+- id: d5
+  para: p2
+  q: { en: "What is a compression?", te: "Compression అంటే ఏమిటి?" }
+  ask: [compression ante enti, compression meaning, సంపీడనం అంటే ఏమిటి, కంప్రెషన్ అంటే ఏంటి, what does compression mean, high pressure ekkada untundi]
+  a:
+    te: గాలి కణాలు దగ్గరగా నొక్కుకుని ఉన్న చోటును compression అంటారు. అక్కడ pressure ఎక్కువ.
+    en: A compression is a place where air particles are pushed close together. The pressure there is high.
+- id: d6
+  para: p2
+  q: { en: "What is a rarefaction?", te: "Rarefaction అంటే ఏమిటి?" }
+  ask: [rarefaction ante enti, rarefaction meaning, విరళీకరణం అంటే ఏమిటి, రేర్‌ఫ్యాక్షన్ అంటే ఏంటి, what does rarefaction mean, low pressure ekkada untundi]
+  a:
+    te: గాలి కణాలు దూరదూరంగా ఉన్న చోటును rarefaction అంటారు. అక్కడ pressure తక్కువ.
+    en: A rarefaction is a place where air particles are spread apart. The pressure there is low.
+- id: d7
+  para: p3
+  q: { en: "Does the air itself travel from the source to my ear?", te: "గాలి కణాలు నా చెవి వరకు వస్తాయా?" }
+  ask: [gali particles chevi varaku vastaya, air particles travel avutaya, do air particles move with the sound, air particle ఎలా కదులుతుంది, గాలి కూడా ప్రయాణిస్తుందా, does air move to my ear, particles ela move avutayi]
+  a:
+    te: లేదు. ప్రతి కణం ఉన్న చోటే ముందుకు వెనక్కి కదిలి, పక్క కణాన్ని తోస్తుంది. ప్రయాణించేది ధ్వని మాత్రమే.
+    en: No. Each particle only moves back and forth near its own place and pushes the next one. Only the sound travels on.
+- id: d8
+  para: p3
+  q: { en: "How does a tuning fork make sound?", te: "Tuning fork ధ్వనిని ఎలా పుట్టిస్తుంది?" }
+  ask: [tuning fork ela sound chestundi, tuning fork ante enti, what is a tuning fork, శృతిదండం అంటే ఏమిటి, ట్యూనింగ్ ఫోర్క్ ఎలా పని చేస్తుంది, how does tuning fork work]
+  a:
+    te: Tuning fork ను కొడితే అది కంపిస్తుంది. కంపిస్తూ తన ముందున్న గాలి కణాలను తోస్తుంది. ఆ తోపే ధ్వనిగా ముందుకు వెళ్తుంది.
+    en: When you strike a tuning fork it vibrates and pushes the air particles in front of it. That push travels on as sound.
+- id: d9
+  para: p4
+  q: { en: "What is a medium?", te: "Medium అంటే ఏమిటి?" }
+  ask: [medium ante enti, medium meaning in science, యానకం అంటే ఏమిటి, మీడియం అంటే ఏంటి, what does medium mean, sound ki medium enduku kavali, sound travel avvadaniki em kavali]
+  a:
+    te: ధ్వని ప్రయాణించే పదార్థాన్ని medium అంటారు. గాలి, నీరు, ఇనుము అన్నీ mediums.
+    en: The medium is the material the sound travels through. Air, water and iron are all mediums.
+- id: d10
+  para: p4
+  q: { en: "Why is sound faster in solids than in air?", te: "గాలిలో కంటే ఘన పదార్థాల్లో ధ్వని ఎందుకు వేగంగా వెళ్తుంది?" }
+  ask: [solids lo sound enduku fast ga veltundi, sound solid lo fast enduku, why is sound fastest in solids, iron lo sound fast enduku, ఘన పదార్థాల్లో ధ్వని వేగం ఎందుకు ఎక్కువ, sound ekkada fast ga veltundi, why does sound travel faster in solids than gases, water lo sound speed ekkuva enduku]
+  a:
+    te: ఘన పదార్థంలో కణాలు ఒకదాన్నొకటి గట్టిగా పట్టుకుని ఉంటాయి. అందుకే ఒక కణం తోపు వెంటనే పక్క కణానికి చేరుతుంది.
+    en: The particles of a solid hold each other firmly, so each one passes the push to the next very quickly.
+- id: d11
+  para: p5
+  q: { en: "How does temperature change the speed of sound?", te: "Temperature పెరిగితే ధ్వని వేగం ఏమవుతుంది?" }
+  ask: [temperature perigite sound speed emavutundi, vedi gali lo sound speed, hot air lo sound fast enduku, does heat change the speed of sound, వేడిగా ఉంటే ధ్వని వేగంగా వెళ్తుందా, ఉష్ణోగ్రత పెరిగితే ధ్వని వేగం, chaliga unte sound slow avutunda, is sound faster in summer]
+  a:
+    te: Temperature పెరిగితే ధ్వని వేగం పెరుగుతుంది. వేడి గాలిలో కణాలు వేగంగా కదిలి, ధ్వనిని త్వరగా అందిస్తాయి.
+    en: Sound travels faster when the medium is warmer. Warm particles move faster, so they pass the sound on more quickly.
+- id: d12
+  para: p6
+  q: { en: "How do I calculate the speed of sound?", te: "ధ్వని speed ను ఎలా లెక్కించాలి?" }
+  ask: [sound speed ela calculate cheyali, speed formula enti, speed of sound formula, speed ela lekkinchali, how to find speed of sound, స్పీడ్ ఫార్ములా ఏంటి, ధ్వని వేగం సూత్రం, distance time formula]
+  a:
+    te: "Speed = distance ÷ time. దూరాన్ని మీటర్లలో, సమయాన్ని సెకన్లలో తీసుకోండి."
+    en: "Speed = distance ÷ time. Use metres for the distance and seconds for the time."
+- id: d13
+  para: p6
+  q: { en: "Why do we see lightning before we hear thunder?", te: "మెరుపు ముందు కనిపించి ఉరుము తర్వాత ఎందుకు వినిపిస్తుంది?" }
+  ask: [merupu mundu kanipistundi urumu taruvata enduku, lightning first thunder later why, why does thunder come after lightning, మెరుపు తర్వాత ఉరుము ఎందుకు వస్తుంది, light fast aa sound fast aa, which is faster light or sound, కాంతి ధ్వని ఏది వేగం]
+  a:
+    te: కాంతి ధ్వని కంటే చాలా వేగంగా వెళ్తుంది. అందుకే దూరంగా జరిగేది ముందు కనిపిస్తుంది, తర్వాత వినిపిస్తుంది.
+    en: Light travels much faster than sound. So we see something far away first and hear it later.
+- id: d14
+  para: p7
+  q: { en: "What is an echo?", te: "Echo అంటే ఏమిటి?" }
+  ask: [echo ante enti, echo meaning, what does echo mean, ప్రతిధ్వని అంటే ఏమిటి, ఎకో అంటే ఏంటి, echo ela vastundi, how is an echo made, why do we hear our voice again]
+  a:
+    te: ధ్వని ఒక పెద్ద ఉపరితలానికి తగిలి తిరిగి వచ్చి, మళ్లీ వినిపిస్తే దాన్ని echo అంటారు.
+    en: An echo is sound that bounces off a large surface and comes back, so you hear it again.
+- id: d15
+  para: p7
+  q: { en: "Where can I hear an echo?", te: "Echo ఎక్కడ వినవచ్చు?" }
+  ask: [echo ekkada vinipistundi, echo ekkada vinavachu, empty hall lo echo enduku vastundi, chinna gadi lo echo enduku radu, where do we get echoes, why is there an echo in an empty hall, కొండ దగ్గర echo, ఖాళీ గదిలో ప్రతిధ్వని ఎందుకు]
+  a:
+    te: పెద్ద ఖాళీ హాల్లో, లేదా బయట ఎత్తైన కొండ దగ్గర echo వినవచ్చు. పెద్ద, ఖాళీ ఉపరితలాలు ధ్వనిని బాగా తిరిగి పంపుతాయి.
+    en: You can hear an echo in a large empty hall, or outdoors near a cliff. Large bare surfaces send the sound back clearly.
+- id: d16
+  para: p7
+  q: { en: "What is reflection of sound?", te: "ధ్వని reflection అంటే ఏమిటి?" }
+  ask: [reflection of sound ante enti, reflection ante enti, sound reflect avvadam ante, ధ్వని పరావర్తనం అంటే ఏమిటి, రిఫ్లెక్షన్ అంటే ఏంటి, what is reflection, why does sound bounce back]
+  a:
+    te: Sound waves ఒక వస్తువుకు తగిలి తిరిగి రావడాన్ని reflection (పరావర్తనం) అంటారు.
+    en: When sound waves hit an object and bounce back, we call it reflection.
+- id: d17
+  para: p8
+  q: { en: "What is sonar?", te: "Sonar అంటే ఏమిటి?" }
+  ask: [sonar ante enti, sonar full form, sonar meaning, what does sonar stand for, సోనార్ అంటే ఏంటి, sonar ela pani chestundi, how does sonar work]
+  a:
+    te: Sonar అంటే Sound Navigation and Ranging. ఓడ ధ్వనిని పంపి, అది తిరిగి రావడానికి పట్టే సమయంతో లోతు కనుక్కుంటుంది.
+    en: Sonar stands for Sound Navigation and Ranging. A ship sends out a sound and uses the time its echo takes to find the depth.
+- id: d18
+  para: p8
+  q: { en: "How do ships find the depth of the sea?", te: "ఓడలు సముద్రం లోతును ఎలా కనుక్కుంటాయి?" }
+  ask: [samudram lothu ela kanukkuntaru, ship depth ela measure chestundi, how to measure depth of sea, ocean depth ela telusukuntaru, సముద్రం లోతు ఎలా కొలుస్తారు, ఓడ లోతు ఎలా తెలుసుకుంటుంది]
+  a:
+    te: ఓడ కిందకు ధ్వనిని పంపుతుంది. అది seabed కు తగిలి తిరిగి వస్తుంది. పట్టిన సమయం, ధ్వని speed తెలిస్తే లోతు తెలుస్తుంది.
+    en: The ship sends a sound down. It bounces off the seabed and returns. The time taken and the speed of sound give the depth.
+- id: d19
+  para: p9
+  q: { en: "Why do we take half the time in a sonar problem?", te: "Sonar లెక్కలో సమయాన్ని సగం ఎందుకు చేస్తాం?" }
+  ask: [time ni 2 tho enduku divide chestam, half time enduku, why divide time by 2, why is the time halved, sonar lekkalo half enduku, సమయాన్ని రెండుతో ఎందుకు భాగించాలి, 1.5 seconds 0.75 ela ayindi, why 0.75]
+  a:
+    te: ఆ సమయం రాను పోను కలిపి. ధ్వని కిందకు వెళ్లి మళ్లీ పైకి వస్తుంది. లోతుకు ఒక వైపు సమయం చాలు, అందుకే సగం తీసుకుంటాం.
+    en: The time covers the trip down and the trip back. The depth needs only one way, so we take half.
+- id: d20
+  para: p9
+  q: { en: "How do I solve the ship depth example?", te: "ఓడ లోతు లెక్క ఎలా చేయాలి?" }
+  ask: [ship depth problem ela solve cheyali, sonar problem ela cheyali, worked example explain, 1087.5 ela vachindi, sonar numerical, ఈ లెక్క ఎలా చేయాలి, how to solve sonar problems, depth formula]
+  a:
+    te: "ముందు సమయాన్ని సగం చేయండి: 1.5 ÷ 2 = 0.75 సెకన్లు. తర్వాత distance = speed × time = 1 450 × 0.75 = 1 087.5 m."
+    en: "First halve the time: 1.5 ÷ 2 = 0.75 seconds. Then distance = speed × time = 1 450 × 0.75 = 1 087.5 m."
+- id: d21
+  para: p10
+  q: { en: "How do bats find their way in the dark?", te: "గబ్బిలాలు చీకటిలో దారి ఎలా తెలుసుకుంటాయి?" }
+  ask: [gabbilalu cheekatilo ela egurutayi, bats ela daari telusukuntayi, how do bats fly at night, echolocation ante enti, what is echolocation, ఎకోలొకేషన్ అంటే ఏమిటి, dolphins sound ela use chestayi, గబ్బిలం ఎలా చూస్తుంది]
+  a:
+    te: గబ్బిలాలు ధ్వనిని పంపి, చుట్టూ ఉన్న వస్తువుల నుండి వచ్చే echo ను వింటాయి. ఆ echo తో వాటికి దారి తెలుస్తుంది. దీన్ని echolocation అంటారు.
+    en: Bats send out sounds and listen to the echoes from the things around them. The echoes tell them what is there. This is echolocation.
+- id: d22
+  para: p11
+  q: { en: "What is frequency?", te: "Frequency అంటే ఏమిటి?" }
+  ask: [frequency ante enti, frequency meaning, పౌనఃపున్యం అంటే ఏమిటి, ఫ్రీక్వెన్సీ అంటే ఏంటి, what does frequency mean, frequency unit enti, what is hertz, hertz ante enti, number of vibrations in one second, oka second lo enni kampanalu]
+  a:
+    te: ఒక సెకనులో జరిగే vibrations సంఖ్యను frequency అంటారు. దీన్ని hertz (Hz) లో కొలుస్తారు.
+    en: Frequency is the number of vibrations in one second. It is measured in hertz (Hz).
+- id: d23
+  para: p11
+  q: { en: "What is pitch?", te: "Pitch అంటే ఏమిటి?" }
+  ask: [pitch ante enti, pitch meaning, పిచ్ అంటే ఏంటి, స్థాయిత్వం అంటే ఏమిటి, what does pitch mean, girls voice high pitch enduku, high pitch ante enti, low pitch ante]
+  a:
+    te: ధ్వని ఎంత సన్నగా లేదా ఎంత బొంగురుగా వినిపిస్తుందో చెప్పేదే pitch. Frequency ఎక్కువైతే pitch ఎక్కువ.
+    en: Pitch is how high or low a sound seems. A higher frequency gives a higher pitch.
+- id: d24
+  para: p11
+  q: { en: "How are frequency and pitch related?", te: "Frequency కు pitch కు సంబంధం ఏమిటి?" }
+  ask: [frequency ki pitch ki relation enti, frequency perigite pitch emavutundi, frequency pitch difference, relation between frequency and pitch, does pitch depend on frequency, ఫ్రీక్వెన్సీ పిచ్ సంబంధం, frequency and pitch same aa]
+  a:
+    te: Frequency పెరిగితే pitch పెరుగుతుంది. Frequency తగ్గితే pitch తగ్గుతుంది. పిట్ట కిచకిచకు pitch ఎక్కువ, సింహం గర్జనకు తక్కువ.
+    en: When the frequency goes up, the pitch goes up. When it goes down, the pitch goes down. A bird has a high pitch and a lion a low one.
+- id: d25
+  para: p12
+  q: { en: "What is amplitude?", te: "Amplitude అంటే ఏమిటి?" }
+  ask: [amplitude ante enti, amplitude meaning, కంపన పరిమితి అంటే ఏమిటి, యాంప్లిట్యూడ్ అంటే ఏంటి, what does amplitude mean, wave height ante enti, height of the wave]
+  a:
+    te: కంపనం మధ్య స్థానం నుండి ఎంత దూరం వెళ్తుందో చెప్పేదే amplitude. బొమ్మలో అది తరంగం ఎత్తు. Amplitude ఎక్కువైతే ధ్వని గట్టిగా వినిపిస్తుంది.
+    en: Amplitude is how far the vibration moves from its middle position. In a drawing it is the height of the wave. A larger amplitude makes a louder sound.
+- id: d26
+  para: p12
+  q: { en: "What makes a sound loud?", te: "ధ్వని గట్టిగా ఎందుకు వినిపిస్తుంది?" }
+  ask: [sound loud ga enduku vinipistundi, loudness deni meeda depend avutundi, loudness ante enti, what is loudness, ధ్వని తీవ్రత అంటే ఏమిటి, లౌడ్‌నెస్ అంటే ఏంటి, volume ela perugutundi, why is a drum louder when hit hard, how to make sound louder]
+  a:
+    te: Amplitude ఎక్కువైతే ధ్వని గట్టిగా వినిపిస్తుంది. డప్పును గట్టిగా కొడితే ఎక్కువ energy తో కంపించి, amplitude పెరుగుతుంది.
+    en: A larger amplitude makes a louder sound. If you hit a drum harder, it vibrates with more energy and the amplitude grows.
+- id: d27
+  para: p12
+  q: { en: "What is the difference between pitch and loudness?", te: "Pitch కు loudness కు తేడా ఏమిటి?" }
+  ask: [pitch ki loudness ki difference enti, pitch loudness teda, pitch and loudness same aa, difference between pitch and loudness, పిచ్ లౌడ్‌నెస్ తేడా ఏంటి, frequency amplitude difference, amplitude ki frequency ki teda]
+  a:
+    te: Pitch, frequency మీద ఆధారపడుతుంది. Loudness, amplitude మీద ఆధారపడుతుంది. Pitch అంటే సన్నగా లేదా బొంగురుగా. Loudness అంటే గట్టిగా లేదా మెల్లగా.
+    en: Pitch depends on frequency, and loudness depends on amplitude. Pitch is high or low. Loudness is loud or soft.
+- id: d28
+  para: p13
+  q: { en: "Why do two sounds with the same amplitude seem different in loudness?", te: "ఒకే amplitude ఉన్న రెండు ధ్వనులు వేరుగా ఎందుకు వినిపిస్తాయి?" }
+  ask: [same amplitude unna sound loud ga enduku, does loudness depend on the ear, loudness chevi meeda depend avutunda, మన చెవి అన్ని ధ్వనులను ఒకేలా వింటుందా, ear sensitivity ante enti, why does one sound seem louder with same amplitude]
+  a:
+    te: మన చెవి కొన్ని frequencies ను మిగతా వాటికంటే బాగా వింటుంది. అందుకే amplitude ఒకటే అయినా ఒకటి గట్టిగా అనిపిస్తుంది.
+    en: Our ears hear some frequencies better than others. So one sound can seem louder even when the amplitude is the same.
+- id: d29
+  para: p14
+  q: { en: "What range of sound can people hear?", te: "మనిషి ఏ range లో ధ్వనులు వినగలడు?" }
+  ask: [manishi enta frequency vinagaladu, human hearing range, hearing range of humans, manam enni hertz vinagalam, audible range enti, 20 hz to 20000 hz enti, మనం ఎంత వరకు వినగలం, what frequencies can humans hear]
+  a:
+    te: మనం 20 Hz నుండి 20 000 Hz వరకు ఉన్న frequencies ను వినగలం.
+    en: People can hear frequencies from 20 Hz to 20 000 Hz.
+- id: d30
+  para: p14
+  q: { en: "What is ultrasound?", te: "Ultrasound అంటే ఏమిటి?" }
+  ask: [ultrasound ante enti, ultrasound meaning, అల్ట్రాసౌండ్ అంటే ఏంటి, అతిధ్వనులు అంటే ఏమిటి, what does ultrasound mean, 20000 hz kante ekkuva unte emantaru, ultrasonic sound]
+  a:
+    te: 20 000 Hz కంటే ఎక్కువ frequency ఉన్న ధ్వనిని ultrasound అంటారు. మనకు వినిపించదు, కానీ కుక్కలు, గబ్బిలాలు వినగలవు.
+    en: Ultrasound is sound with a frequency above 20 000 Hz. We cannot hear it, but dogs and bats can.
+- id: d31
+  para: p14
+  q: { en: "What is infrasound?", te: "Infrasound అంటే ఏమిటి?" }
+  ask: [infrasound ante enti, infrasound meaning, ఇన్‌ఫ్రాసౌండ్ అంటే ఏంటి, పరశ్రావ్యాలు అంటే ఏమిటి, what does infrasound mean, 20 hz kante takkuva unte emantaru, infrasound ultrasound difference]
+  a:
+    te: 20 Hz కంటే తక్కువ frequency ఉన్న ధ్వనిని infrasound అంటారు. అది మనకు వినిపించదు.
+    en: Infrasound is sound with a frequency below 20 Hz. We cannot hear it.
+- id: d32
+  para: p14
+  q: { en: "Which animals can hear ultrasound?", te: "ఏ జంతువులు ultrasound వినగలవు?" }
+  ask: [e animals ultrasound vinagalavu, dogs ultrasound vinagalava, కుక్కలు మనకంటే ఎక్కువ వింటాయా, can dogs hear more than humans, which animals hear better than humans, kukkalu ultrasound vintaya, elephant ultrasound vintunda]
+  a:
+    te: కుక్కలు, డాల్ఫిన్లు, గబ్బిలాలు ultrasound ను వినగలవు. మనం వినలేం.
+    en: Dogs, dolphins and bats can hear ultrasound. People cannot.
+- id: d33
+  para: p15
+  q: { en: "How does an ultrasound scan make a picture?", te: "Ultrasound scan లో చిత్రం ఎలా వస్తుంది?" }
+  ask: [ultrasound scan ela pani chestundi, scan lo picture ela vastundi, how does ultrasound scan work, scanning ela chestaru, స్కాన్‌లో బొమ్మ ఎలా వస్తుంది, ultrasound machine ela pani chestundi, boundary daggara emavutundi]
+  a:
+    te: శరీరంలో ప్రతి boundary దగ్గర ultrasound కొంత తిరిగి వస్తుంది. యంత్రం ఆ తిరిగి వచ్చిన తరంగాలను చిత్రంగా మారుస్తుంది.
+    en: At each boundary inside the body, some ultrasound is reflected. The machine turns the returning waves into a picture.
+- id: d34
+  para: p16
+  q: { en: "What are the uses of ultrasound?", te: "Ultrasound ఉపయోగాలు ఏమిటి?" }
+  ask: [ultrasound uses enti, ultrasound upayogalu, applications of ultrasound, ultrasound deniki vadatharu, where is ultrasound used, అల్ట్రాసౌండ్ ఎందుకు వాడతారు, kidney stones ultrasound, అల్ట్రాసౌండ్ ఉపయోగాలు చెప్పు]
+  a:
+    te: శరీరం లోపలి అవయవాలను, పుట్టబోయే బిడ్డను చూడటానికి, కిడ్నీలో రాళ్లను పగలగొట్టడానికి, నగలు, వైద్య పరికరాలు శుభ్రం చేయడానికి ultrasound వాడతారు.
+    en: Ultrasound is used to look at organs and unborn babies, to break up kidney stones, and to clean jewellery and medical tools.
+- id: d35
+  para: p16
+  q: { en: "Is an ultrasound scan safe?", te: "Ultrasound scan సురక్షితమా?" }
+  ask: [ultrasound scan safe aa, scan valla problem untunda, is ultrasound dangerous, does ultrasound hurt, స్కాన్ చేస్తే నొప్పి ఉంటుందా, ultrasound safe for baby]
+  a:
+    te: పాఠం ప్రకారం ultrasound సురక్షితం. శరీరాన్ని కోయకుండానే లోపల చూడవచ్చు.
+    en: The chapter says ultrasound is safe. It lets doctors look inside the body without any cuts.
+- id: d36
+  para: p1
+  q: { en: "How is sound produced?", te: "ధ్వని ఎలా పుడుతుంది?" }
+  ask: [sound ela pudutundi, sound ela create avutundi, how is sound made, what makes sound, ధ్వని ఎలా ఏర్పడుతుంది, sound ante enti, what is sound, ధ్వని అంటే ఏమిటి, dhvani ante emiti]
+  a:
+    te: ఏదైనా వస్తువు కంపించి గాలిని కదిలించినప్పుడు ధ్వని పుడుతుంది. ఆ కదలిక ఒక wave గా ప్రయాణిస్తుంది.
+    en: Sound is made when something vibrates and disturbs the air. The disturbance travels as a wave.
