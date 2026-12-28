@@ -154,9 +154,11 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
                 {kept === "yes" ? (
                   <p className="notice">{words("Your teacher will see this doubt. Your name is not sent.")}</p>
                 ) : (
-                  <button type="button" className="button quiet" disabled={kept === "sending"} onClick={() => void send()}>
-                    {words("Send it to the teacher")}
-                  </button>
+                  <div>
+                    <button type="button" className="button quiet" disabled={kept === "sending"} onClick={() => void send()}>
+                      {words("Send it to the teacher")}
+                    </button>
+                  </div>
                 )}
                 {kept === "failed" && <p className="notice">{words("It could not be sent from here. Write it down and ask in class.")}</p>}
               </>

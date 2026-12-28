@@ -16,9 +16,11 @@
   text-decoration: none;
 }
 
-.desk-chapters a:hover > :first-child {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
+@media (hover: hover) {
+  .desk-chapters a:hover > :first-child {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
 }
 
 .tag.done {

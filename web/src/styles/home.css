@@ -17,8 +17,10 @@
   padding-block: 10px;
 }
 
-.home-bar nav a:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .home-bar nav a:hover {
+    text-decoration: underline;
+  }
 }
 
 .hero.banks {
@@ -119,8 +121,10 @@
   transition: translate var(--quick);
 }
 
-.shelf-chapter:hover {
-  translate: 0 -4px;
+@media (hover: hover) {
+  .shelf-chapter:hover {
+    translate: 0 -4px;
+  }
 }
 
 .shelf-chapter.add {
@@ -168,9 +172,11 @@
   text-decoration: none;
 }
 
-.modes li a:hover .mode-name {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
+@media (hover: hover) {
+  .modes li a:hover .mode-name {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
 }
 
 .modes-compare {
@@ -179,9 +185,11 @@
   color: var(--ink);
 }
 
-.modes-compare:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .modes-compare:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 
 .modes :focus-visible {

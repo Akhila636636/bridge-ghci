@@ -102,8 +102,10 @@
   transition: background var(--quick);
 }
 
-.ask:hover {
-  background: var(--kumkum-deep);
+@media (hover: hover) {
+  .ask:hover {
+    background: var(--kumkum-deep);
+  }
 }
 
 .support-button {
@@ -356,8 +358,10 @@
   line-height: 1.35;
 }
 
-.glosses button:hover b {
-  text-decoration: underline;
+@media (hover: hover) {
+  .glosses button:hover b {
+    text-decoration: underline;
+  }
 }
 
 .glosses span {
@@ -730,9 +734,11 @@
   font-weight: 500;
 }
 
-.option:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .option:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 
 .option.right {
@@ -890,6 +896,7 @@
 }
 
 .term-script {
+  padding-top: 8px;
   font-size: 2rem;
   font-weight: 700;
   line-height: 1.4;
@@ -1035,8 +1042,10 @@
   text-align: start;
 }
 
-.doubt-list button:hover {
-  color: var(--kumkum);
+@media (hover: hover) {
+  .doubt-list button:hover {
+    color: var(--kumkum);
+  }
 }
 
 .doubt-list span + span {
@@ -1086,8 +1095,10 @@
   text-align: start;
 }
 
-.where:hover span {
-  text-decoration: underline;
+@media (hover: hover) {
+  .where:hover span {
+    text-decoration: underline;
+  }
 }
 
 .passage {

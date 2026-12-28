@@ -155,14 +155,12 @@
   font-size: 1.0625rem;
 }
 
-.player-button:hover,
 .player-button.main {
   background: var(--paper);
   color: var(--ink);
 }
 
-[data-contrast="high"] .player-button:hover,
-[data-contrast="high"] .player-button.main {
+[data-contrast="high"] [data-contrast="high"] .player-button.main {
   background: #fff;
   color: #000;
 }
