@@ -45,8 +45,14 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
     const result = await api.leaveDoubt(pack.id, reply!.asked).catch(() => null);
     setKept(result?.kept ? "yes" : "failed");
   };
-  const show = (para: string) => {
+  /** The next time it opens, it is ready for a new doubt. */
+  const close = () => {
+    listener.cancel();
+    again();
     onClose();
+  };
+  const show = (para: string) => {
+    close();
     onShow(para);
   };
 
@@ -54,7 +60,7 @@ export function DoubtPanel({ pack, section, open, onClose, onShow }: { pack: Pac
   const common = pack.doubts.filter((d) => here.has(d.para)).slice(0, 4);
 
   return (
-    <Sheet open={open} onClose={() => (listener.cancel(), onClose())} title={words("Ask a doubt")} side>
+    <Sheet open={open} onClose={close} title={words("Ask a doubt")} side>
       <div className="doubt">
         {!reply && (
           <>
