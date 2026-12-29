@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { api } from "../../lib/api";
+import { api, ApiError } from "../../lib/api";
 import { isText, type Level, type Pack } from "../../lib/pack";
 import { update, useStore, type SavedMode } from "../../lib/store";
 import { download } from "../../lib/epub";
@@ -31,6 +31,7 @@ export default function Custom() {
   const [spacing, setSpacing] = useState(true);
   const [name, setName] = useState("Evening class");
   const [saved, setSaved] = useState<string | null>(null);
+  const [classCode, setClassCode] = useState("");
 
   useEffect(() => {
     document.title = "Your own mode · Bridge";
@@ -52,6 +53,26 @@ export default function Custom() {
     setSaved(`“${mode.name}” is now the reader's setting. Open a chapter to see it.`);
   };
   const remove = (mode: SavedMode) => update((s) => ({ ...s, modes: s.modes.filter((m) => m.id !== mode.id) }));
+  const share = async (mode: SavedMode) => {
+    try {
+      const { code } = await api.shareMode({ name: mode.name, level: mode.level, textSize: mode.textSize, spacing: mode.spacing });
+      setSaved(`“${mode.name}” is shared. Class code: ${code}. Anyone with the code can add it.`);
+    } catch (error) {
+      setSaved(error instanceof ApiError && error.status === 0 ? "Sharing needs the Bridge server. Use “Send this mode (file)” instead." : "The mode could not be shared. Try again.");
+    }
+  };
+  const openCode = async () => {
+    if (!classCode.trim()) return;
+    try {
+      const found = await api.openMode(classCode);
+      const mode: SavedMode = { id: `m${Date.now().toString(36)}`, name: found.name.slice(0, 60), level: found.level, textSize: found.textSize, spacing: found.spacing };
+      update((s) => ({ ...s, modes: [...s.modes, mode] }));
+      setSaved(`Added “${mode.name}” from the class code.`);
+      setClassCode("");
+    } catch (error) {
+      setSaved(error instanceof ApiError && error.status === 404 ? "No mode has that code. Check it with the teacher." : "The code could not be opened. Sharing needs the Bridge server.");
+    }
+  };
   const send = (mode: SavedMode) => {
     const file = JSON.stringify({ kind: "bridge-mode", version: 1, mode: { name: mode.name, level: mode.level, textSize: mode.textSize, spacing: mode.spacing } }, null, 2);
     download(`${mode.name.replace(/[^\w-]+/g, "-") || "mode"}.bridge-mode.json`, file, "application/json");
@@ -106,6 +127,13 @@ export default function Custom() {
               Save this mode
             </button>
           </div>
+          <div>
+            <label htmlFor="class-code">Class code from your teacher</label>
+            <input id="class-code" className="field" value={classCode} maxLength={6} autoComplete="off" onChange={(e) => setClassCode(e.target.value)} />
+            <button type="button" className="button quiet" onClick={() => void openCode()}>
+              Add the mode with this code
+            </button>
+          </div>
           <label className="button quiet" htmlFor="mode-file">
             Add a mode from a file
           </label>
@@ -123,6 +151,9 @@ export default function Custom() {
                     </button>
                     <button type="button" className="button quiet" onClick={() => send(mode)}>
                       Send this mode (file)
+                    </button>
+                    <button type="button" className="button quiet" onClick={() => void share(mode)}>
+                      Share with a class (code)
                     </button>
                     <button type="button" className="button quiet" onClick={() => remove(mode)}>
                       Delete

@@ -21,6 +21,9 @@ CREATE TABLE IF NOT EXISTS doubts (
   id INTEGER PRIMARY KEY, chapter TEXT NOT NULL REFERENCES chapters (id) ON DELETE CASCADE,
   text TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 1, UNIQUE (chapter, text)
 );
+CREATE TABLE IF NOT EXISTS class_modes (
+  code TEXT PRIMARY KEY, body TEXT NOT NULL, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS jobs (
   id TEXT PRIMARY KEY, chapter TEXT NOT NULL REFERENCES chapters (id) ON DELETE CASCADE,
   state TEXT NOT NULL, step TEXT NOT NULL DEFAULT '', done INTEGER NOT NULL DEFAULT 0,
@@ -91,6 +94,15 @@ class Store:
             return db.execute("DELETE FROM chapters WHERE id = ?", (chapter,)).rowcount > 0
 
     # Doubts the chapter could not answer. No name, no device, no time of day.
+
+    def add_class_mode(self, code: str, body: str) -> None:
+        with self._open() as db, db:
+            db.execute("INSERT INTO class_modes (code, body) VALUES (?, ?)", (code, body))
+
+    def class_mode(self, code: str) -> str | None:
+        with self._open() as db:
+            row = db.execute("SELECT body FROM class_modes WHERE code = ?", (code,)).fetchone()
+        return row["body"] if row else None
 
     def add_doubt(self, chapter: str, text: str) -> None:
         with self._writing, self._open() as db:

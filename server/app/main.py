@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import logging
 import secrets
+import sqlite3
 import time
 from collections import defaultdict, deque
 from collections.abc import AsyncIterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, File, Header, HTTPException, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
@@ -79,6 +81,13 @@ class Limiter:
         times.append(now)
         if len(self._seen) > 5000:
             self._seen = defaultdict(deque, {k: v for k, v in self._seen.items() if v and v[-1] > now - 3600})
+
+
+class ClassModeIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    level: Literal["simple", "standard", "original"]
+    textSize: float = Field(ge=1, le=1.7)
+    spacing: bool
 
 
 class DoubtIn(BaseModel):
@@ -236,6 +245,28 @@ def create_app(settings: Settings | None = None, model: Model | None = None) -> 
         found = store.job(job)
         if found is None:
             raise HTTPException(404, "We could not find that job.")
+        return found
+
+    @api.post("/class-modes", status_code=201)
+    def share_mode(mode: ClassModeIn, request: Request) -> dict[str, str]:
+        """A reading mode for a class: a short code anyone can open. It holds only the name and the settings."""
+        limiter.check("class-mode", visitor(request), settings.doubts_per_hour)
+        body = mode.model_dump_json()
+        for _ in range(5):
+            code = secrets.token_hex(3).upper()
+            try:
+                store.add_class_mode(code, body)
+                return {"code": code}
+            except sqlite3.IntegrityError:
+                continue
+        raise HTTPException(503, "No code was free. Try again.")
+
+    @api.get("/class-modes/{code}")
+    def open_mode(code: str) -> dict[str, Any]:
+        body = store.class_mode(code.upper())
+        if body is None:
+            raise HTTPException(404, "There is no mode with that code.")
+        found: dict[str, Any] = json.loads(body)
         return found
 
     @api.post("/doubts", status_code=201)

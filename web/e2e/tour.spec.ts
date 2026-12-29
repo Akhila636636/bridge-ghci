@@ -25,9 +25,9 @@ test("every language is offered, and changing it applies to the whole site", asy
   await page.goto("/");
   const picker = page.locator("#top-language");
   await expect(picker.locator("option")).toHaveCount(22);
-  await picker.selectOption("ta");
+  await picker.selectOption("ml");
   await page.goto("/read/sound");
-  await expect(page.getByText("Tamil is not ready for this chapter yet")).toBeVisible();
+  await expect(page.getByText("Malayalam is not ready for this chapter yet")).toBeVisible();
   await page.goto("/");
-  await expect(page.locator("#top-language")).toHaveValue("ta");
+  await expect(page.locator("#top-language")).toHaveValue("ml");
 });
