@@ -33,3 +33,16 @@ test("a mode can be sent as a file and added from one", async ({ page }) => {
   await page.locator("#mode-file").setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("{}") });
   await expect(page.getByRole("status")).toContainText("not a Bridge mode");
 });
+
+test("a mode is shared with a class by code, and a code opens it", async ({ page }) => {
+  await page.goto("/custom");
+  await page.getByLabel("Name this mode").fill("Class 5 shared");
+  await page.getByRole("button", { name: "Save this mode" }).click();
+  await page.locator(".custom-saved").getByRole("button", { name: "Share with a class (code)" }).click();
+  const status = page.getByRole("status");
+  await expect(status).toContainText("Class code:");
+  const code = (await status.textContent())!.match(/Class code: ([0-9A-F]{6})/)![1]!;
+  await page.getByLabel("Class code from your teacher").fill(code);
+  await page.getByRole("button", { name: "Add the mode with this code" }).click();
+  await expect(status).toContainText("Added “Class 5 shared”");
+});

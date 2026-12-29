@@ -103,6 +103,10 @@ export const api = {
   /** Unanswered doubts reach the teacher without a name. Losing one offline is acceptable. */
   leaveDoubt: (chapter: string, text: string) => send<{ kept: boolean }>("POST", "/doubts", { chapter, text }),
 
+  /** A reading mode for a class, under a short code. Needs the Bridge server. */
+  shareMode: (mode: { name: string; level: "simple" | "standard" | "original"; textSize: number; spacing: boolean }) => send<{ code: string }>("POST", "/class-modes", mode),
+  openMode: (code: string) => call<{ name: string; level: "simple" | "standard" | "original"; textSize: number; spacing: boolean }>(`/class-modes/${encodeURIComponent(code.trim().toUpperCase())}`),
+
   teacher: {
     chapters: () => call<ChapterSummary[]>("/teacher/chapters"),
     chapter: (id: string) => call<Pack>(`/teacher/chapters/${id}`),

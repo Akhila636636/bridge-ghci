@@ -38,6 +38,7 @@ export const LEXICON: readonly (readonly string[])[] = [
   ["see", "see", "~చూస్", "seen", "~kanip", "~కనిపి", "~చూస", "chustu", "choodu"],
   ["hall", "hall", "room", "auditorium", "empty", "khaali", "khali", "~ఖాళీ", "gadi", "~గది", "హాల్", "హాల్లో"],
   ["cliff", "cliff", "mountain", "hill", "konda", "~కొండ", "wall", "goda", "~గోడ"],
+  ["echo", "echo", "echoes", "echoed", "reflect", "reflected", "reflection", "reflects", "reflecting", "~pratidhw", "~ప్రతిధ్వ", "ప్రతిధ్వని"],
   ["again", "again", "back", "twice", "malli", "మళ్లీ", "మళ్ళీ", "tirigi", "~తిరిగి", "bounce", "bounces", "repeat"],
   ["send", "send", "sends", "~pamp", "~పంప"],
   ["ship", "ship", "ships", "boat", "oda", "~ఓడ", "షిప్"],
