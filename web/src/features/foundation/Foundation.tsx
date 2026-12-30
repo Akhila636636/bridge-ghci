@@ -89,7 +89,7 @@ export default function Foundation({ chapterId = "sample" }: { chapterId?: strin
         ) : !child ? (
           <section className="kid-card" aria-label="Who is reading?">
             <Mascot size={180} cheer label="Who is reading?" />
-            <p className="kids-intro">Pick a child. Every step has a picture, a sound and one big button. Stories are used only after a teacher has checked them.</p>
+            <p className="kids-intro">Pick a child. Every step has a picture, a sound and one big button. {pack?.stories?.every((s) => pack.review.approved.includes(s.id)) ? "A teacher has checked these stories." : "A Telugu teacher has not checked these stories yet."}</p>
             <button type="button" className="kid-button" aria-label="Say hello" onClick={() => void play("hello")}>
               🔊
             </button>

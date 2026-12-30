@@ -11,3 +11,4 @@ web/test-results/
 web/playwright-report/
 # Chapters you upload stay on your machine. Textbooks are often copyrighted.
 data/
+*.egg-info/

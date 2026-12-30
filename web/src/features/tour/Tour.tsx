@@ -47,13 +47,13 @@ export const STEPS: Step[] = [
     title: "Start reading (Foundation)",
     href: "/foundation",
     where: "Foundation",
-    body: "For children in Classes 3 to 5. Add a child, take the one-minute placement, then read stories aloud. Every step uses pictures and large buttons. A story reaches a child only after a teacher has checked it.",
+    body: "For children in Classes 3 to 5. Add a child, take the one-minute placement, then read stories aloud. Every step uses pictures and large buttons. In a chapter you add, a story reaches a child only after a teacher has checked it.",
   },
   {
     title: "The teacher's desk",
     href: "/teacher",
     where: "Teacher's desk",
-    body: "Teachers check the machine's translation, simpler English, questions, answers and stories before any student sees them. Approve each section, then publish. Nothing unchecked reaches a student.",
+    body: "Teachers check the machine's translation, simpler English, questions, answers and stories before any student sees them. Approve each section, then publish. In a chapter you add, nothing unchecked reaches a student. The Sound sample is still waiting for its Telugu check, and says so.",
   },
   {
     title: "Add your own chapter",

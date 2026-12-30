@@ -5,7 +5,7 @@
 - **No open chat with a child.** Students see fixed text. An answer to a doubt is chosen from checked answers and always shows its page.
 - **A teacher has the last word.** Machine writing is held back on the server until a teacher approves it. One correction fixes it for everyone.
 - **It says when it does not know.** A doubt from outside the chapter gets "This is not in the chapter". If the chapter only mentions the word, the student sees that paragraph, marked as a mention that may not answer the doubt. It never writes a guess.
-- **Labels stay visible.** The sample chapter says that a Telugu teacher has not checked it yet. Mockups say Mockup.
+- **Labels stay visible.** The sample chapter says that a Telugu teacher has not checked it yet. The sample stories say the same.
 
 ## What we keep
 

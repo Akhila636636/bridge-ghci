@@ -33,13 +33,14 @@ On Windows, keep the folder somewhere with a short path, such as `C:\bridge`. De
 | --- | --- |
 | Bridge: side by side reading, word cards, reading levels, checks, fading Telugu, doubts, word revision | Works |
 | Hindi instead of Telugu | First section of the sample chapter only |
+| Bengali, Marathi and Tamil instead of Telugu | Machine translation of the sample chapter. Nobody has checked it |
 | Worked examples with the working in English and Telugu (teacher-approved for an uploaded chapter) | Works. The sample chapter has three, written by us, not checked by a Telugu teacher |
 | Access: by ear, heading, figure, question and table cell; voice quiz; bookmarks; EPUB, DAISY, MP3 and Braille files | Works. Not tried with TalkBack, NVDA or a braille reader |
-| Foundation: child profiles, placement, read-along, stories, offline pack, weekly voice message, class placement | Works. Not tried with children; speech recognition on their voices is unmeasured |
+| Foundation: child profiles, placement, read-along, stories, offline pack, weekly voice message, class placement | Works. The 8 sample stories are not checked by a Telugu teacher yet. Not tried with children; speech recognition on their voices is unmeasured |
 | Before-and-after tests for all three, and a session log | Works. No test has been run yet |
 | Sarvam Vision for photos and scans (when `SARVAM_API_KEY` is set) | Written against the published API; not tried with a real key |
 | One uploaded chapter in all three modes (`/chapter/<id>`), with teacher-checked stories | Works. Without an AI model the stories are simple practice sheets |
-| Your own mode: reading level, letter size and spacing, saved on this device and applied to the reader | Works. Sending a mode to a class needs a server, not built yet |
+| Your own mode: reading level, letter size and spacing, saved on this device and applied to the reader | Works. A mode can go to a class as a file or by a six-letter code, which needs the server |
 
 ## Does it need AI to run?
 
@@ -104,7 +105,7 @@ make e2e     # the whole app in Chromium, at phone and computer size
 make eval    # how well doubts find their answers
 ```
 
-- **Whole app:** 22 journeys, each at two screen sizes: reading, checks, fading, voice (with a simulated microphone), uploads, bad files, the teacher's review, no connection, a slow connection, a failing server, and the reading test. Every page also goes through the axe accessibility checks (WCAG 2.2 AA rules), and the main ones again in high contrast at the largest text size.
+- **Whole app:** 35 journeys, each at two screen sizes: reading, checks, fading, voice (with a simulated microphone), uploads, bad files, the teacher's review, no connection, a slow connection, a failing server, and the reading test. Every page also goes through the axe accessibility checks (WCAG 2.2 AA rules), and the main ones again in high contrast at the largest text size.
 - **Doubts:** we wrote 57 new doubts in Telugu, English and a mix, after the matching was finished.
   - 45 are covered by the chapter. 41 reached the right answer: 17 at once and 24 in a choice of up to three. The other 4 did not: 3 were told the chapter does not cover it, and 1 was offered two other answers. Nobody was shown a wrong answer as the answer.
   - 12 are not covered. 11 were refused. The other one, "kinetic energy formula enti", got the book's own paragraph that mentions kinetic energy, marked as a mention that may not answer it. We left the matching as it was, because changing it for a test question would spoil the test.
