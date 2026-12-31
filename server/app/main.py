@@ -16,7 +16,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, FastAPI, File, Header, HTTPException, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -26,8 +26,9 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from . import basic, extract, glossary, review, write
+from . import basic, extract, glossary, review, sarvam, write
 from .config import Settings
+from .languages import LANGUAGES
 from .model import Model, ModelError
 from .schemas import Both, Doubt, Pack, Summary, Term, TextBlock
 from .store import Store
@@ -200,7 +201,7 @@ def create_app(settings: Settings | None = None, model: Model | None = None) -> 
         ready = writer is not None and writer.ready()
         return {
             "ai": {"ready": ready, "model": writer.service.model if writer else "", "where": writer.service.name if writer else ""},
-            "ocr": extract.can_ocr(),
+            "ocr": extract.can_ocr() or sarvam.ready(),
             "teacher_pin": bool(settings.teacher_pin),
         }
 
@@ -217,7 +218,9 @@ def create_app(settings: Settings | None = None, model: Model | None = None) -> 
         return Response(body, media_type="application/json", headers={"ETag": tag, "Cache-Control": "no-cache"})
 
     @api.post("/chapters", status_code=201)
-    async def add(request: Request, file: Annotated[UploadFile, File()]) -> dict[str, Any]:
+    async def add(request: Request, file: Annotated[UploadFile, File()], language: Annotated[str, Form()] = "te") -> dict[str, Any]:
+        if language not in LANGUAGES:
+            raise HTTPException(422, "Bridge does not offer that language.")
         limiter.check("upload", visitor(request), settings.uploads_per_hour)
         most = settings.max_upload_mb * 1024 * 1024
         data = await file.read(most + 1)
@@ -225,7 +228,8 @@ def create_app(settings: Settings | None = None, model: Model | None = None) -> 
             raise HTTPException(413, f"This file is larger than {settings.max_upload_mb} MB. Add one chapter at a time.")
         if not data:
             raise HTTPException(422, "This file is empty.")
-        sha = hashlib.sha256(data).hexdigest()
+        # The same book in another language is another chapter.
+        sha = hashlib.sha256(data if language == "te" else data + b"|" + language.encode()).hexdigest()
         if known := store.by_file(sha):
             return {"chapter": known, "job": None, "already": True}
         try:
@@ -235,7 +239,7 @@ def create_app(settings: Settings | None = None, model: Model | None = None) -> 
         except Exception as error:
             log.exception("Could not read an uploaded file")
             raise HTTPException(422, "Bridge could not read this file. Try saving it again as a PDF.") from error
-        pack = basic.build(found, secrets.token_urlsafe(9).replace("-", "x").replace("_", "y"), words, file.filename or "")
+        pack = basic.build(found, secrets.token_urlsafe(9).replace("-", "x").replace("_", "y"), words, file.filename or "", language)
         pack.pdf_sha256 = sha
         store.save(review.settle(pack))
         return {"chapter": pack.id, "job": await run_in_threadpool(begin_writing, pack), "already": False}

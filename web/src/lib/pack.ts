@@ -112,6 +112,8 @@ export interface Pack {
   title: Both;
   subject: Both;
   grade: string;
+  /** The chapter's second language. Uploaded chapters may be in any; the sample is Telugu. */
+  language?: string;
   pages: number;
   origin: "sample" | "generated" | "basic";
   published: boolean;

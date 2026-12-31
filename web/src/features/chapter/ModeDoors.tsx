@@ -1,8 +1,10 @@
+import { useStore } from "../../lib/store";
 import { Link } from "wouter";
 import { MODES } from "./modes";
 
 /** Three big doors onto one chapter. Bridge comes first and is the largest: it is the main mode. */
 export function ModeDoors({ id }: { id: string }) {
+  const telugu = useStore((state) => state.profile.language === "te");
   return (
     <ul>
       {MODES.map((mode) => (
@@ -12,7 +14,7 @@ export function ModeDoors({ id }: { id: string }) {
               {mode.face}
             </span>
             <b>
-              {mode.name} <span lang="te">{mode.te}</span>
+              {mode.name} {telugu && <span lang="te">{mode.te}</span>}
             </b>
             <span>{mode.who}</span>
             <span className="door-barrier">{mode.barrier}</span>

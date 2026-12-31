@@ -14,7 +14,7 @@ export function ProfileSheet({ open, onClose }: { open: boolean; onClose: () => 
       <div className="stack profile">
         <div className="stack" style={{ "--gap": "6px" } as React.CSSProperties}>
           <LanguagePick id="profile-language" />
-          <p className="soft small">Pick any of the 22 languages. Telugu is complete for the sample chapter. Other languages show the English until their translation is ready.</p>
+          <p className="soft small">Pick any of the 22 languages. The sample chapter is ready in Telugu and Hindi. Other languages show the English until their translation is ready.</p>
         </div>
         <Pick legend="English I like" value={level} options={[["simple", "🐣 Simple"], ["standard", "🐥 Standard"], ["original", "🦅 As in the book"]]} onPick={(l: Level) => update((s) => ({ ...s, level: l }))} />
         <Pick legend="I learn best by" value={profile.intake} options={[["read", "👀 Reading"], ["listen", "👂 Listening"], ["both", "👀👂 Both"]]} onPick={(intake) => set({ intake })} />

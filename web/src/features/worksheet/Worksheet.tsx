@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { second } from "../../lib/language";
+import { useChapter } from "../reader/useChapter";
+import { useEffect, useMemo } from "react";
 import { Link } from "wouter";
-import { api } from "../../lib/api";
-import type { Pack } from "../../lib/pack";
 import { shuffled } from "../check/shuffle";
 import { Failed, Loading } from "../../ui/States";
 import { TopBar } from "../../ui/TopBar";
@@ -10,10 +10,11 @@ const LETTERS = ["A", "B", "C", "D", "E"];
 
 /** A worksheet to print: the worked examples and the check questions, with an answer key at the end. */
 export default function Worksheet({ id }: { id: string }) {
-  const [pack, setPack] = useState<Pack | "failed" | null>(null);
+  // The chapter in the reader's own language, not the Telugu it was prepared in.
+  const loaded = useChapter(id);
+  const pack = loaded.state === "ready" ? loaded.pack : loaded.state === "failed" ? "failed" : null;
   useEffect(() => {
     document.title = "Worksheet · Bridge";
-    api.chapter(id).then(setPack, () => setPack("failed"));
   }, [id]);
 
   // Each question's options are shown in one fixed order, and the key is worked out from the same order.
@@ -51,7 +52,7 @@ export default function Worksheet({ id }: { id: string }) {
               <article key={ex.id} className="ws-item">
                 <p className="ws-section">{section.title.en}</p>
                 <p>{ex.problem.en}</p>
-                <p className="ws-te" lang="te">{ex.problem.te}</p>
+                {ex.problem.te && <p className="ws-te" lang={second()}>{ex.problem.te}</p>}
                 <ol>
                   {ex.steps.map((step, n) => (
                     <li key={n}>{step.en}</li>
@@ -75,7 +76,7 @@ export default function Worksheet({ id }: { id: string }) {
                   <li key={q.id} className="ws-item">
                     <p className="ws-section">{section.title.en}</p>
                     <p>{q.en.stem}</p>
-                    <p className="ws-te" lang="te">{q.te.stem}</p>
+                    {q.te.stem && <p className="ws-te" lang={second()}>{q.te.stem}</p>}
                     <ul className="ws-options">
                       {order.map((original, n) => (
                         <li key={n}>

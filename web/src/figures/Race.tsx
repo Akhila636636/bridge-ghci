@@ -1,3 +1,4 @@
+import { second } from "../lib/language";
 import { useState } from "react";
 import { PlayButton } from "./Figure";
 import { useClock } from "./useClock";
@@ -14,7 +15,7 @@ export function Race({ data }: { data: Record<string, string | number>[] }) {
         {data.map((row) => (
           <li key={String(row.en)}>
             <span className="race-name">
-              <span lang="en">{row.en}</span> <span lang="te">{row.te}</span>
+              <span lang="en">{row.en}</span> <span lang={second()}>{row.te}</span>
             </span>
             <span className="race-track" aria-hidden="true">
               <i data-state={row.state} style={{ transform: `scaleX(${(Number(row.value) / most) * time})` }} />

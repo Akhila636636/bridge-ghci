@@ -12,3 +12,6 @@ web/playwright-report/
 # Chapters you upload stay on your machine. Textbooks are often copyrighted.
 data/
 *.egg-info/
+
+# Video work and book files stay on this computer
+video/

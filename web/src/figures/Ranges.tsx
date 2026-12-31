@@ -1,3 +1,4 @@
+import { second } from "../lib/language";
 const LOW = 1;
 const HIGH = 200_000;
 const at = (hz: number) => (Math.log10(Math.max(hz, LOW)) / Math.log10(HIGH / LOW)) * 100;
@@ -11,7 +12,7 @@ export function Ranges({ data }: { data: Record<string, string | number>[] }) {
         {data.map((row) => (
           <li key={String(row.en)}>
             <span className="range-name">
-              <span lang="en">{row.en}</span> <span lang="te">{row.te}</span>
+              <span lang="en">{row.en}</span> <span lang={second()}>{row.te}</span>
             </span>
             <span className="range-track" aria-hidden="true">
               <i style={{ left: `${at(Number(row.low))}%`, right: `${100 - at(Number(row.high))}%` }} />

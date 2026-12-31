@@ -1,3 +1,4 @@
+import { languageOf } from "../../lib/language";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { api, ApiError, type Health, type Job } from "../../lib/api";
@@ -7,7 +8,7 @@ import { Icon } from "../../ui/icons";
 import { Failed, Loading } from "../../ui/States";
 import { Writing } from "../add/Add";
 import { sectionTargets, storyTargets, translateHere, untranslated } from "./draft";
-import { DoubtItem, FigureItem, ParagraphItem, QuestionItem, StoryItem, TermItem, type ItemProps } from "./items";
+import { ChapterLanguage, DoubtItem, FigureItem, ParagraphItem, QuestionItem, StoryItem, TermItem, type ItemProps } from "./items";
 
 export function Review({ id }: { id: string }) {
   const [pack, setPack] = useState<Pack | null>(null);
@@ -54,6 +55,7 @@ export function Review({ id }: { id: string }) {
   const next = targets.findIndex((list, i) => i !== at && list.some((t) => !approved.has(t)));
 
   return (
+    <ChapterLanguage.Provider value={languageOf(pack.language ?? "te")}>
     <div className="review">
       <header className="review-bar">
         <Link href="/teacher" className="icon-button" aria-label="Back to the desk">
@@ -78,7 +80,7 @@ export function Review({ id }: { id: string }) {
             return (
               <button key={s.id} type="button" aria-current={i === at ? "true" : undefined} onClick={() => setAt(i)}>
                 <span lang="en">{s.title.en}</span>
-                <span className="soft small">{targets[i]!.length === 0 ? "No Telugu yet" : open === 0 ? "Checked" : `${open} left`}</span>
+                <span className="soft small">{targets[i]!.length === 0 ? "Not translated" : open === 0 ? "Checked" : `${open} left`}</span>
               </button>
             );
           })}
@@ -95,7 +97,7 @@ export function Review({ id }: { id: string }) {
               <h2 id="review-section" lang="en">
                 {section.title.en}
               </h2>
-              <p className="soft">A word in double brackets, like [[echo]], opens its Telugu meaning when a student taps it.</p>
+              <p className="soft">A word in double brackets, like [[echo]], opens its meaning when a student taps it.</p>
               {/* The key is the content, so saving one part never wipes what you are typing in another. */}
               {section.blocks.map((b) => (isText(b) ? <ParagraphItem key={JSON.stringify(b)} block={b} {...shared(b.id)} /> : <FigureItem key={b.id + JSON.stringify([b.title, b.caption, b.description])} block={b} {...shared(b.id)} />))}
               {section.questions.length > 0 && <h3>Questions</h3>}
@@ -142,6 +144,7 @@ export function Review({ id }: { id: string }) {
         </section>
       </main>
     </div>
+    </ChapterLanguage.Provider>
   );
 }
 
@@ -184,13 +187,14 @@ function Drafting({ pack, onPack }: { pack: Pack; onPack: (pack: Pack) => void }
 
   useEffect(() => {
     api.health().then(setHealth, () => setHealth(null));
-    void canTranslate().then(setBrowser);
+    void canTranslate(pack.language ?? "te").then(setBrowser);
     return () => {
       stop.current = true;
     };
-  }, []);
+  }, [pack.language]);
 
   if (pack.origin === "sample") return null;
+  const language = languageOf(pack.language ?? "te").name;
   const missing = untranslated(pack).length;
   if (missing === 0 && !job && !note) return null;
 
@@ -203,7 +207,7 @@ function Drafting({ pack, onPack }: { pack: Pack; onPack: (pack: Pack) => void }
     try {
       await translateHere(pack, setNote, async (block, lines) => onPack(await api.teacher.edit(pack.id, block, { lines }, false)), () => stop.current);
     } catch {
-      setProblem("The browser's translator stopped. The paragraphs it finished are saved. Try again, or type the Telugu yourself.");
+      setProblem("The browser's translator stopped. The paragraphs it finished are saved. Try again, or type the translation yourself.");
     }
     setNote(null);
   };
@@ -212,14 +216,14 @@ function Drafting({ pack, onPack }: { pack: Pack; onPack: (pack: Pack) => void }
   if (note)
     return (
       <div className="writing" role="status">
-        <label htmlFor="translate-progress">{note.total ? `Translating paragraph ${Math.min(note.total, (note.done ?? 0) + 1)} of ${note.total}` : `Getting the browser's Telugu ready${note.download ? `, ${Math.round(note.download * 100)}%` : ""}`}</label>
+        <label htmlFor="translate-progress">{note.total ? `Translating paragraph ${Math.min(note.total, (note.done ?? 0) + 1)} of ${note.total}` : `Getting the browser's ${language} ready${note.download ? `, ${Math.round(note.download * 100)}%` : ""}`}</label>
         <progress id="translate-progress" max={note.total ?? 1} value={note.total ? note.done : (note.download ?? 0)} />
       </div>
     );
 
   return (
     <div className="drafting">
-      <h2>{missing === 1 ? "One paragraph has" : `${missing} paragraphs have`} no Telugu yet</h2>
+      <h2>{missing === 1 ? "One paragraph has" : `${missing} paragraphs have`} no {language} yet</h2>
       <div className="row">
         {health?.ai.ready && (
           <button type="button" className="button" onClick={() => void write()}>
@@ -234,10 +238,10 @@ function Drafting({ pack, onPack }: { pack: Pack; onPack: (pack: Pack) => void }
       </div>
       <p>
         {health?.ai.ready
-          ? `${health.ai.model} writes the Telugu, a simpler English version, questions and answers. You check them before a student sees them.`
+          ? `${health.ai.model} writes the ${language}, a simpler English version, questions and answers. You check them before a student sees them.`
           : browser
-            ? "Chrome translates on this computer, without a key. It writes only the Telugu sentences. You check them before a student sees them."
-            : "Type the Telugu under each paragraph below. To get a machine draft, open this page in Chrome on a computer, or start a model on the server (see the README)."}
+            ? "Chrome translates on this computer, without a key. It writes only the sentences. You check them before a student sees them."
+            : "Type the translation under each paragraph below. To get a machine draft, open this page in Chrome on a computer, or start a model on the server (see the README)."}
       </p>
       {problem && (
         <p className="notice" role="alert">

@@ -17,23 +17,23 @@ interface TranslatorClass {
   create(options: Pair & { monitor?: (monitor: EventTarget) => void }): Promise<Translator>;
 }
 
-const PAIR: Pair = { sourceLanguage: "en", targetLanguage: "te" };
+const pair = (target: string): Pair => ({ sourceLanguage: "en", targetLanguage: target });
 const translatorClass = () => (globalThis as unknown as { Translator?: TranslatorClass }).Translator;
 
-export async function canTranslate(): Promise<boolean> {
+export async function canTranslate(target = "te"): Promise<boolean> {
   try {
-    return ((await translatorClass()?.availability(PAIR)) ?? "unavailable") !== "unavailable";
+    return ((await translatorClass()?.availability(pair(target))) ?? "unavailable") !== "unavailable";
   } catch {
     return false;
   }
 }
 
 /** Must be called from a click, because the browser may need to download the language. */
-export async function openTranslator(onDownload: (share: number) => void): Promise<Translator> {
+export async function openTranslator(onDownload: (share: number) => void, target = "te"): Promise<Translator> {
   const Class = translatorClass();
   if (!Class) throw new Error("This browser has no translator.");
   return Class.create({
-    ...PAIR,
+    ...pair(target),
     monitor: (m) => m.addEventListener("downloadprogress", (e) => onDownload((e as ProgressEvent).loaded)),
   });
 }

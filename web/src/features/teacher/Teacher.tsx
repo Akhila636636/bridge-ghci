@@ -66,7 +66,7 @@ export default function Teacher({ id }: { id: string | undefined }) {
 function Status({ chapter }: { chapter: ChapterSummary }) {
   if (chapter.review === "approved" && chapter.published) return <span className="tag done">Checked and published</span>;
   if (chapter.review === "approved" && chapter.origin !== "basic") return <span className="tag">Checked, not published</span>;
-  if (chapter.origin === "basic") return <span className="tag">No Telugu yet</span>;
+  if (chapter.origin === "basic") return <span className="tag">Not translated yet</span>;
   return <span className="tag">Waiting for you</span>;
 }
 

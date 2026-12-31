@@ -158,6 +158,8 @@ class Pack(Model):
     title: Both
     subject: Both = Both()
     grade: Short = ""
+    #: The second language. The fields named `te` hold it, whichever it is.
+    language: Short = "te"
     pages: int = 1
     origin: Literal["sample", "generated", "basic"] = "basic"
     published: bool = False
@@ -195,6 +197,7 @@ class Summary(Model):
     title: Both
     subject: Both
     grade: str
+    language: str = "te"
     sections: list[SectionName]
     origin: str
     published: bool
@@ -207,6 +210,7 @@ class Summary(Model):
             title=pack.title,
             subject=pack.subject,
             grade=pack.grade,
+            language=pack.language,
             origin=pack.origin,
             sections=[SectionName(id=s.id, title=s.title) for s in pack.sections],
             published=pack.published,
