@@ -1,7 +1,8 @@
+import { useChapter } from "../reader/useChapter";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { api, ApiError } from "../../lib/api";
-import { isText, type Level, type Pack } from "../../lib/pack";
+import { isText, type Level } from "../../lib/pack";
 import { update, useStore, type SavedMode } from "../../lib/store";
 import { download } from "../../lib/epub";
 import { TermProvider } from "../../ui/Marked";
@@ -24,7 +25,9 @@ const LEVELS: [Level, string][] = [
  * applied to the reader with one press. Sending a mode to a class needs a server, which is not built yet.
  */
 export default function Custom() {
-  const [pack, setPack] = useState<Pack | "failed" | null>(null);
+  // The chapter in the reader's own language, not the Telugu it was prepared in.
+  const loaded = useChapter("sound");
+  const pack = loaded.state === "ready" ? loaded.pack : loaded.state === "failed" ? "failed" : null;
   const modes = useStore((s) => s.modes);
   const [level, setLevel] = useState<Level>("simple");
   const [size, setSize] = useState(1.2);
@@ -35,7 +38,6 @@ export default function Custom() {
 
   useEffect(() => {
     document.title = "Your own mode · Bridge";
-    api.chapter("sound").then(setPack, () => setPack("failed"));
   }, []);
   if (pack === null) return <Loading what="Opening the preview" />;
   if (pack === "failed") return <Failed message="The preview did not load." />;

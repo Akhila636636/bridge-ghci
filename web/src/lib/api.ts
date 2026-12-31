@@ -92,9 +92,10 @@ export const api = {
     }
   },
 
-  add(file: File) {
+  add(file: File, language: string) {
     const form = new FormData();
     form.append("file", file);
+    form.append("language", language);
     // Reading a photo of a page takes the longest, up to a minute on a small server.
     return call<{ chapter: string; job: Job | null; already: boolean }>("/chapters", { method: "POST", body: form }, 180_000);
   },

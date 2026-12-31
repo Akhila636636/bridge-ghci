@@ -23,7 +23,7 @@ def sentences(text: str) -> list[str]:
     return [s.strip() for s in SENTENCE.findall(text) if s.strip()] or [text]
 
 
-def build(chapter: Chapter, chapter_id: str, known: dict[str, Term], name: str) -> Pack:
+def build(chapter: Chapter, chapter_id: str, known: dict[str, Term], name: str, language: str = "te") -> Pack:
     useful = {key: term for key, term in known.items() if key not in EVERYDAY}
     title = chapter.title or _name(name)
     groups = _group(chapter.items, title)
@@ -78,8 +78,10 @@ def build(chapter: Chapter, chapter_id: str, known: dict[str, Term], name: str) 
         origin="basic",
         source=Source(title=title, changes="Uploaded on this copy of Bridge. The original text is unchanged."),
     )
+    pack.language = language
     _word_questions(pack, known)
-    pack.stories = stories.drafts(pack)
+    if language == "te":
+        pack.stories = stories.drafts(pack)
     pack.doubts = [
         Doubt(
             id=f"w.{key}",
@@ -92,7 +94,20 @@ def build(chapter: Chapter, chapter_id: str, known: dict[str, Term], name: str) 
         )
         for key, term in glossary.items()
     ]
+    if language != "te":
+        _english_only(pack)
     return pack
+
+
+def _english_only(pack: Pack) -> None:
+    """The word list holds Telugu only. Never show it to a reader of another language."""
+    pack.glossary = {key: Term(en=t.en, meaning_en=t.meaning_en) for key, t in pack.glossary.items()}
+    for section in pack.sections:
+        for question in section.questions:
+            question.te = QuestionText(stem="", options=[""] * len(question.en.options), why="")
+    for doubt in pack.doubts:
+        doubt.q.te = doubt.a.te = ""
+        doubt.ask = [f"{doubt.q.en.removeprefix('What is ').rstrip('?')} meaning"]
 
 
 #: "speed = distance ÷ time", "E = mc²", "x^2 + 2x = 0"

@@ -1,3 +1,5 @@
+import { createContext, useContext } from "react";
+import { languageOf, type Language } from "../../lib/language";
 import { useId, useState, type ReactNode } from "react";
 import { plain, sentences } from "../../lib/marks";
 import type { Doubt, FigureBlock, Pack, Question, Story, Term, TextBlock } from "../../lib/pack";
@@ -56,7 +58,7 @@ function Item({ approved, notes, page, source, onApprove, onSave, changed, empty
   );
 }
 
-function Text({ label, value, lang, onChange, rows = 2 }: { label: string; value: string; lang: "en" | "te"; onChange: (value: string) => void; rows?: number }) {
+function Text({ label, value, lang, onChange, rows = 2 }: { label: string; value: string; lang: string; onChange: (value: string) => void; rows?: number }) {
   const id = useId();
   return (
     <div className="item-field">
@@ -72,6 +74,7 @@ function useDraft<T>(start: T) {
 }
 
 export function ParagraphItem({ block, ...item }: ItemProps & { block: TextBlock }) {
+  const language = useContext(ChapterLanguage);
   const book = sentences(block.original);
   const start = block.lines.length ? block.lines : book.map(() => ({ standard: "", simple: "", te: "" }));
   const [lines, setLines] = useState(start);
@@ -94,15 +97,16 @@ export function ParagraphItem({ block, ...item }: ItemProps & { block: TextBlock
               {plain(book[i] ?? "", item.pack.glossary)}
             </p>
           )}
-          <Text label="Telugu" lang="te" value={line.te} onChange={(te) => set(i, { te })} />
+          <Text label={`${language.name}`} lang={language.code} value={line.te} onChange={(te) => set(i, { te })} />
         </fieldset>
       ))}
-      <Text label="Key idea in Telugu" lang="te" value={gist} onChange={setGist} />
+      <Text label={`Key idea in ${language.name}`} lang={language.code} value={gist} onChange={setGist} />
     </Item>
   );
 }
 
 export function FigureItem({ block, ...item }: ItemProps & { block: FigureBlock }) {
+  const language = useContext(ChapterLanguage);
   const { value, set, changed } = useDraft({ title: block.title, caption: block.caption, description: block.description, brief: block.brief ?? { en: "", te: "" }, tactile: block.tactile ?? "" });
   return (
     <Item
@@ -122,16 +126,17 @@ export function FigureItem({ block, ...item }: ItemProps & { block: FigureBlock 
       onSave={() => item.onSave(value)}
     >
       <Text label="One sentence: what the figure shows" lang="en" value={value.brief.en} onChange={(en) => set({ brief: { ...value.brief, en } })} />
-      <Text label="The same sentence in Telugu" lang="te" value={value.brief.te} onChange={(te) => set({ brief: { ...value.brief, te } })} />
+      <Text label={`The same sentence in ${language.name}`} lang={language.code} value={value.brief.te} onChange={(te) => set({ brief: { ...value.brief, te } })} />
       <Text label="How to make it to be felt by hand (a hint for teachers)" lang="en" rows={2} value={value.tactile} onChange={(tactile) => set({ tactile })} />
       <Text label="Description for someone who cannot see it" lang="en" rows={3} value={value.description.en} onChange={(en) => set({ description: { ...value.description, en } })} />
-      <Text label="The same in Telugu" lang="te" rows={3} value={value.description.te} onChange={(te) => set({ description: { ...value.description, te } })} />
-      <Text label="Telugu caption" lang="te" value={value.caption.te} onChange={(te) => set({ caption: { ...value.caption, te } })} />
+      <Text label={`The same in ${language.name}`} lang={language.code} rows={3} value={value.description.te} onChange={(te) => set({ description: { ...value.description, te } })} />
+      <Text label={`${language.name} caption`} lang={language.code} value={value.caption.te} onChange={(te) => set({ caption: { ...value.caption, te } })} />
     </Item>
   );
 }
 
 export function QuestionItem({ question, ...item }: ItemProps & { question: Question }) {
+  const language = useContext(ChapterLanguage);
   const { value, set, changed } = useDraft({ en: question.en, te: question.te });
   const option = (lang: "en" | "te", i: number, text: string) => set({ [lang]: { ...value[lang], options: value[lang].options.map((o, n) => (n === i ? text : o)) } });
   return (
@@ -156,7 +161,7 @@ export function QuestionItem({ question, ...item }: ItemProps & { question: Ques
       }
       onSave={() => item.onSave(value)}
     >
-      <Text label="Question in Telugu" lang="te" value={value.te.stem} onChange={(stem) => set({ te: { ...value.te, stem } })} />
+      <Text label={`Question in ${language.name}`} lang={language.code} value={value.te.stem} onChange={(stem) => set({ te: { ...value.te, stem } })} />
       {value.te.options.map((o, i) => (
         <Text key={i} label={i === 0 ? "Right answer" : `Wrong answer ${i}`} lang="te" rows={1} value={o} onChange={(text) => option("te", i, text)} />
       ))}
@@ -174,6 +179,7 @@ export function QuestionItem({ question, ...item }: ItemProps & { question: Ques
 }
 
 export function DoubtItem({ doubt, ...item }: ItemProps & { doubt: Doubt }) {
+  const language = useContext(ChapterLanguage);
   const { value, set, changed } = useDraft({ q: doubt.q, a: doubt.a });
   return (
     <Item
@@ -190,14 +196,15 @@ export function DoubtItem({ doubt, ...item }: ItemProps & { doubt: Doubt }) {
       }
       onSave={() => item.onSave(value)}
     >
-      <Text label="Question in Telugu" lang="te" rows={1} value={value.q.te} onChange={(te) => set({ q: { ...value.q, te } })} />
-      <Text label="Answer in Telugu" lang="te" rows={3} value={value.a.te} onChange={(te) => set({ a: { ...value.a, te } })} />
+      <Text label={`Question in ${language.name}`} lang={language.code} rows={1} value={value.q.te} onChange={(te) => set({ q: { ...value.q, te } })} />
+      <Text label={`Answer in ${language.name}`} lang={language.code} rows={3} value={value.a.te} onChange={(te) => set({ a: { ...value.a, te } })} />
       <Text label="Answer in English" lang="en" rows={2} value={value.a.en} onChange={(en) => set({ a: { ...value.a, en } })} />
     </Item>
   );
 }
 
 export function TermItem({ term, ...item }: ItemProps & { term: Term }) {
+  const language = useContext(ChapterLanguage);
   const { value, set, changed } = useDraft({ script: term.script, te: term.te, roman: term.roman, meaning_te: term.meaning_te });
   return (
     <Item
@@ -213,8 +220,8 @@ export function TermItem({ term, ...item }: ItemProps & { term: Term }) {
       }
       onSave={() => item.onSave(value)}
     >
-      <Text label="Telugu word" lang="te" rows={1} value={value.te} onChange={(te) => set({ te })} />
-      <Text label="Meaning in Telugu" lang="te" value={value.meaning_te} onChange={(meaning_te) => set({ meaning_te })} />
+      <Text label={`${language.name} word`} lang={language.code} rows={1} value={value.te} onChange={(te) => set({ te })} />
+      <Text label={`Meaning in ${language.name}`} lang={language.code} value={value.meaning_te} onChange={(meaning_te) => set({ meaning_te })} />
     </Item>
   );
 }
@@ -238,3 +245,5 @@ export function StoryItem({ story, ...item }: ItemProps & { story: Story }) {
     </Item>
   );
 }
+
+export const ChapterLanguage = createContext<Language>(languageOf("te"));

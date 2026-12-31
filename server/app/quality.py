@@ -10,20 +10,26 @@ from __future__ import annotations
 import re
 
 from .glossary import plain
+from .languages import name_of, script_of
 from .schemas import Doubt, Pack, Question, TextBlock
 
 NUMBER = re.compile(r"\d+(?:[ ,\u202f]\d{3})*(?:\.\d+)?")
-TELUGU = re.compile(r"[\u0c00-\u0c7f]")
-OTHER_INDIC = re.compile(r"[\u0900-\u0bff\u0c80-\u0dff]")
+INDIC = re.compile(r"[\u0900-\u0dff]")
 
 
 def numbers(text: str) -> set[str]:
     return {re.sub(r"[ ,\u202f]", "", n) for n in NUMBER.findall(text)}
 
 
-def telugu_share(text: str) -> float:
+def script_share(text: str, language: str = "te") -> float:
     letters = [c for c in text if c.isalpha()]
-    return sum(bool(TELUGU.match(c)) for c in letters) / len(letters) if letters else 0.0
+    own = script_of(language)
+    return sum(bool(own.match(c)) for c in letters) / len(letters) if letters else 0.0
+
+
+def foreign_script(text: str, language: str) -> bool:
+    own = script_of(language)
+    return any(INDIC.match(c) and not own.match(c) and c not in "\u0964\u0965" for c in text)
 
 
 def check_block(block: TextBlock, pack: Pack) -> list[str]:
@@ -36,29 +42,30 @@ def check_block(block: TextBlock, pack: Pack) -> list[str]:
     telugu = plain(" ".join(line.te for line in block.lines), pack.glossary)
 
     wanted = numbers(standard or original)
-    for name, text in (("simple English", simple), ("Telugu", telugu)):
+    language = name_of(pack.language)
+    for name, text in (("simple English", simple), (language, telugu)):
         if text and (lost := wanted - numbers(text)):
             notes.append(f"The {name} leaves out {', '.join(sorted(lost))}.")
-    for name, text in (("standard English", standard), ("simple English", simple), ("Telugu", telugu)):
+    for name, text in (("standard English", standard), ("simple English", simple), (language, telugu)):
         if text and (extra := numbers(text) - numbers(original)):
             notes.append(f"The {name} has {', '.join(sorted(extra))}, which is not in the book.")
-    if telugu and telugu_share(telugu) < 0.35:
-        notes.append("The Telugu is mostly English words.")
-    if OTHER_INDIC.search(telugu):
-        notes.append("The Telugu has letters from another script.")
+    if telugu and script_share(telugu, pack.language) < 0.35:
+        notes.append(f"The {language} is mostly English words.")
+    if foreign_script(telugu, pack.language):
+        notes.append(f"The {language} has letters from another script.")
     if any(line.standard and not line.te for line in block.lines):
-        notes.append("A sentence has no Telugu.")
+        notes.append(f"A sentence has no {language}.")
     if simple and max((len(s.split()) for s in re.split(r"[.!?]\s", simple)), default=0) > 22:
         notes.append("A simple sentence is still long.")
     return notes
 
 
-def check_question(question: Question) -> list[str]:
+def check_question(question: Question, language: str = "Telugu") -> list[str]:
     notes = []
     if question.te.stem and numbers(question.en.stem) != numbers(question.te.stem):
-        notes.append("The numbers differ between the English and the Telugu question.")
+        notes.append(f"The numbers differ between the English and the {language} question.")
     if question.by == "ai" and not question.te.stem:
-        notes.append("There is no Telugu version, so a wrong answer cannot be explained.")
+        notes.append(f"There is no {language} version, so a wrong answer cannot be explained.")
     longest = max(question.en.options, key=len)
     if longest == question.en.options[0] and len(longest) > 1.8 * sorted(map(len, question.en.options))[-2]:
         notes.append("The right answer is much longer than the others, which gives it away.")
@@ -77,6 +84,6 @@ def check_doubt(doubt: Doubt, pack: Pack) -> list[str]:
 
 def check(pack: Pack) -> dict[str, list[str]]:
     found = {b.id: check_block(b, pack) for b in pack.texts()}
-    found |= {q.id: check_question(q) for s in pack.sections for q in s.questions}
+    found |= {q.id: check_question(q, name_of(pack.language)) for s in pack.sections for q in s.questions}
     found |= {d.id: check_doubt(d, pack) for d in pack.doubts}
     return {key: notes for key, notes in found.items() if notes}

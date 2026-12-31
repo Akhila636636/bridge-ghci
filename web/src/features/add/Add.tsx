@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Link } from "wouter";
 import { api, ApiError, type Health, type Job } from "../../lib/api";
 import { isText, type Pack } from "../../lib/pack";
-import { update } from "../../lib/store";
+import { readState, update } from "../../lib/store";
+import { languageOf } from "../../lib/language";
+import { LanguagePick } from "../../ui/LanguagePick";
 import { Icon } from "../../ui/icons";
 import { TopBar } from "../../ui/TopBar";
 import "../../styles/home.css";
@@ -39,7 +41,7 @@ export default function Add() {
     if (problem) return setState({ step: "choose", problem });
     setState({ step: "reading", name: file.name });
     try {
-      const added = await api.add(file);
+      const added = await api.add(file, readState().profile.language);
       const pack = await api.chapter(added.chapter);
       if (!pack.published) update((s) => ({ ...s, mine: [...new Set([...s.mine, pack.id])] }));
       setState({ step: "ready", pack, already: added.already, job: added.job });
@@ -50,16 +52,15 @@ export default function Add() {
 
   return (
     <div className="add">
-      <TopBar>
-        <Link href="/teacher">Teacher's desk</Link>
-      </TopBar>
+      <TopBar />
       <main id="main" className="narrow add-main">
         {state.step === "ready" ? (
           <Ready pack={state.pack} already={state.already} firstJob={state.job} />
         ) : (
           <>
             <h1>Add a chapter</h1>
-            {server === "none" ? <NoServer /> : <Drop busy={state.step === "reading" ? state.name : null} problem={state.step === "choose" ? state.problem : undefined} onFile={(f) => void take(f)} />}
+            <Journey at={state.step === "reading" ? 2 : 1} />
+            {server === "none" ? <NoServer /> : <Drop photos={server?.ocr !== false} busy={state.step === "reading" ? state.name : null} problem={state.step === "choose" ? state.problem : undefined} onFile={(f) => void take(f)} />}
           </>
         )}
       </main>
@@ -80,7 +81,7 @@ function NoServer() {
   );
 }
 
-function Drop({ busy, problem, onFile }: { busy: string | null; problem: string | undefined; onFile: (file: File | undefined) => void }) {
+function Drop({ photos, busy, problem, onFile }: { photos: boolean; busy: string | null; problem: string | undefined; onFile: (file: File | undefined) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const drop = (e: DragEvent) => {
@@ -90,6 +91,14 @@ function Drop({ busy, problem, onFile }: { busy: string | null; problem: string 
   };
   return (
     <div className="stack" style={{ "--gap": "20px" } as React.CSSProperties}>
+      <div className="pick-first">
+        <p>
+          <b>Which language should sit beside the English?</b>
+          <br />
+          <span className="soft small">Choose it before you add the file.</span>
+        </p>
+        <LanguagePick id="add-language" />
+      </div>
       <div className={`drop${over ? " over" : ""}`} onDragOver={(e) => (e.preventDefault(), setOver(true))} onDragLeave={() => setOver(false)} onDrop={drop} aria-busy={busy !== null}>
         {busy ? (
           <div className="drop-reading" role="status">
@@ -108,7 +117,7 @@ function Drop({ busy, problem, onFile }: { busy: string | null; problem: string 
         ) : (
           <>
             <Icon name="upload" size={48} />
-            <p>One chapter as a PDF, or a clear photo of one page</p>
+            <p>{photos ? "One chapter as a PDF, or a clear photo of one page" : "One chapter as a PDF. Photos cannot be read on this server yet."}</p>
             <button type="button" className="button" onClick={() => input.current?.click()}>
               Choose a file
             </button>
@@ -150,9 +159,11 @@ function Ready({ pack, already, firstJob }: { pack: Pack; already: boolean; firs
   const questions = pack.sections.reduce((n, s) => n + s.questions.length, 0);
   const terms = Object.keys(pack.glossary).length;
   const waiting = pack.held_back || pack.origin === "basic";
+  const second = languageOf(pack.language ?? "te").name;
 
   return (
     <div className="stack" style={{ "--gap": "28px" } as React.CSSProperties}>
+      <Journey at={3} />
       <div>
         <h1 ref={heading} tabIndex={-1}>
           {pack.title.en}
@@ -172,7 +183,7 @@ function Ready({ pack, already, firstJob }: { pack: Pack; already: boolean; firs
           [
             [texts.length, "paragraphs"],
             [figures, "figures"],
-            [terms, "science words with Telugu"],
+            [terms, "science words"],
             [questions, "questions"],
           ] as const
         ).map(([n, name]) => (
@@ -189,13 +200,13 @@ function Ready({ pack, already, firstJob }: { pack: Pack; already: boolean; firs
         </Link>
         {waiting && (
           <Link href={`/teacher/${pack.id}`} className="button quiet">
-            Add the Telugu at the teacher's desk
+            Add the {second} at the teacher's desk
           </Link>
         )}
       </div>
       {waiting && (
         <p>
-          You can read it now in English, tap any science word for its Telugu, hear it, and ask what a word means. Full Telugu sentences appear after a teacher has checked them.
+          You can read it now in English, tap any science word for its meaning, hear it, and ask what a word means. Full {second} sentences appear after a teacher has checked them.
         </p>
       )}
     </div>
@@ -231,5 +242,19 @@ export function Writing({ job, onDone }: { job: Job; onDone?: () => void }) {
       <progress id="writing-progress" max={Math.max(1, now.total)} value={now.done} />
       <p className="soft small">You can close this page. Writing carries on.</p>
     </div>
+  );
+}
+
+/** Where the chapter is on its way to a student. */
+function Journey({ at }: { at: number }) {
+  return (
+    <ol className="journey" aria-label="Steps to publish a chapter">
+      {["Choose a language and a file", "Bridge reads the chapter", "A teacher checks it", "Students learn"].map((step, i) => (
+        <li key={step} className={i + 1 < at ? "done" : ""} aria-current={i + 1 === at ? "step" : undefined}>
+          <b aria-hidden="true">{i + 1}</b>
+          {step}
+        </li>
+      ))}
+    </ol>
   );
 }

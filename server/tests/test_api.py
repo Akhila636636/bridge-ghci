@@ -139,3 +139,20 @@ def test_pages_are_served_safely(settings: Settings, tmp_path: Path) -> None:
     assert site.get("/missing.js").status_code == 404
     assert "secret" not in site.get("/..%2Fsecret.txt").text
     assert site.get("/api/nothing").status_code == 404
+
+
+def test_a_chapter_can_be_uploaded_for_another_language(client: TestClient, textbook: bytes) -> None:
+    telugu = upload(client, textbook)
+    response = client.post("/api/chapters", files={"file": ("matter.pdf", textbook)}, data={"language": "kn"})
+    assert response.status_code == 201, response.text
+    kannada = response.json()
+    assert kannada["chapter"] != telugu["chapter"]
+    pack = client.get(f"/api/chapters/{kannada['chapter']}").json()
+    assert pack["language"] == "kn"
+    # No Telugu reaches a reader who asked for Kannada.
+    assert not any("\u0c00" <= c <= "\u0c7f" for c in client.get(f"/api/chapters/{kannada['chapter']}").text)
+
+
+def test_a_language_bridge_does_not_offer_is_refused(client: TestClient, textbook: bytes) -> None:
+    response = client.post("/api/chapters", files={"file": ("matter.pdf", textbook)}, data={"language": "xx"})
+    assert response.status_code == 422

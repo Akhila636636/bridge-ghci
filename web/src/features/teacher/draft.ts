@@ -27,7 +27,7 @@ export async function translateHere(
   stopped: () => boolean,
 ): Promise<void> {
   const blocks = untranslated(pack);
-  const translator = await openTranslator((download) => tell({ download }));
+  const translator = await openTranslator((download) => tell({ download }), pack.language ?? "te");
   try {
     for (const [i, block] of blocks.entries()) {
       if (stopped()) return;

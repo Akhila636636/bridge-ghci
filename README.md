@@ -1,6 +1,8 @@
 # Bridge
 
-**A Class 9 student who studied science in Telugu opens an English textbook. Bridge puts Telugu beside the English, then takes it away step by step as the student needs it less.**
+**A Class 9 student who studied science in a regional language opens an English textbook. Bridge puts that language beside the English, then takes it away step by step as the student needs it less.**
+
+The examples below use Telugu, the language of the prepared chapter.
 
 Built by The Marauders for the GHCI 27 Hackathon, problem statement 2, Accessible Learning.
 
@@ -24,7 +26,7 @@ On Windows, keep the folder somewhere with a short path, such as `C:\bridge`. De
 2. **Answer.** Press *Start the check* under the first section. Get a question wrong on purpose and it comes back in Telugu. That tells Bridge whether the science was hard or only the English.
 3. **Watch the Telugu step back.** Get three of four right in English and the next section shows less Telugu.
 4. **Ask.** Press *Ask a doubt* in Chrome and say `echo ante enti?` Then ask about cricket, and see it refuse.
-5. **Add a chapter.** Go to *Add a chapter* and choose any English science PDF, or a photo of a page. Then open the *Teacher's desk* to add Telugu, check it and publish it.
+5. **Add a chapter.** Go to *Add a chapter*, pick the student's language (22 to choose from), and choose any English science PDF, or a photo of a page. Then open the *Teacher's desk* to add that language, check it and publish it.
 6. **Other readers.** *See one page in three modes* shows the same lines for a child learning to read, a Class 9 student, and a student who cannot see the page.
 
 ## What works, and what is a design
@@ -32,14 +34,16 @@ On Windows, keep the folder somewhere with a short path, such as `C:\bridge`. De
 | Part | State |
 | --- | --- |
 | Bridge: side by side reading, word cards, reading levels, checks, fading Telugu, doubts, word revision | Works |
-| Hindi instead of Telugu | First section of the sample chapter only |
+| The sample chapter in other languages | Hindi, Tamil, Bengali and Marathi, including the worked examples. Not checked by a teacher of those languages |
+| Uploading a chapter for any of 22 languages | Works without AI: English text, word questions and word meanings. The translation comes from an AI model (not yet tried with a live one), Chrome's translator where it has the language, or the teacher typing it |
+| Early-reader stories and the Foundation mode | Telugu only |
 | Worked examples with the working in English and Telugu (teacher-approved for an uploaded chapter) | Works. The sample chapter has three, written by us, not checked by a Telugu teacher |
 | Access: by ear, heading, figure, question and table cell; voice quiz; bookmarks; EPUB, DAISY, MP3 and Braille files | Works. Not tried with TalkBack, NVDA or a braille reader |
 | Foundation: child profiles, placement, read-along, stories, offline pack, weekly voice message, class placement | Works. Not tried with children; speech recognition on their voices is unmeasured |
 | Before-and-after tests for all three, and a session log | Works. No test has been run yet |
 | Sarvam Vision for photos and scans (when `SARVAM_API_KEY` is set) | Written against the published API; not tried with a real key |
 | One uploaded chapter in all three modes (`/chapter/<id>`), with teacher-checked stories | Works. Without an AI model the stories are simple practice sheets |
-| Your own mode: reading level, letter size and spacing, saved on this device and applied to the reader | Works. Sending a mode to a class needs a server, not built yet |
+| Your own mode: reading level, letter size and spacing, saved on this device and applied to the reader | Works. With the server, a mode can be shared with a class by a short code |
 
 ## Does it need AI to run?
 
@@ -48,8 +52,8 @@ No. AI writes **before** class, a teacher checks, and students only ever see fix
 | | Prepared chapter | Your upload, no model | Your upload, with a model |
 | --- | --- | --- | --- |
 | Sections, figures and tables from the PDF | yes | yes | yes |
-| Science words with Telugu meanings | yes | words in our list | yes, plus new words |
-| Full Telugu sentences | yes | yes, in Chrome on a computer, or typed by a teacher | yes |
+| Science words with meanings in the second language | yes | Telugu only, for words in our list | yes, plus new words |
+| Full sentences in the second language | yes | yes, in Chrome on a computer, or typed by a teacher | yes |
 | Simpler English | yes | no | yes |
 | Questions | about ideas | about words | about ideas |
 | Doubts | 36 prepared answers | "What is …?" for known words, and the right passage with its page | prepared answers |

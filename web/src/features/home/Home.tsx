@@ -8,7 +8,15 @@ import { Braid } from "../../ui/Braid";
 import { TopBar } from "../../ui/TopBar";
 import { Icon } from "../../ui/icons";
 import { MODES } from "../chapter/modes";
+import { openTour } from "../tour/Tour";
 import "../../styles/site.css";
+
+const FLOW: [string, string, string][] = [
+  ["📄", "Upload", "Add one chapter as a PDF or a photo, and pick the student's language."],
+  ["✨", "AI drafts", "Bridge finds the sections and figures. AI writes the translation, simpler English and questions."],
+  ["✅", "Teacher checks", "A teacher corrects and approves each part, then publishes it."],
+  ["🎒", "Student learns", "Read side by side, listen, ask doubts and answer checks, on a phone or computer."],
+];
 
 export default function Home() {
   const chapters = useChapters();
@@ -23,10 +31,10 @@ export default function Home() {
         <section className="hero" aria-labelledby="hero-title">
           <div className="wrap hero-grid">
             <div>
-              <p className="eyebrow">Bridge · for school learners in India</p>
+              <p className="eyebrow">Welcome to Bridge · for school learners in India</p>
               <h1 id="hero-title">One chapter. Three ways to learn it.</h1>
               <p className="lead">
-                Read it beside your own language, listen to it with a screen reader or your voice, or learn to read it with pictures and stories. A teacher checks everything before a student sees it.
+                Many students learn in their regional language, then meet a textbook only in English. Bridge puts their language beside the English, then takes it away as they need it less. It also reads the chapter aloud for students who cannot see it, and helps young children learn to read.
               </p>
               <div className="cta">
                 <Link href="/read/sound" className="button">
@@ -35,29 +43,45 @@ export default function Home() {
                 <Link href="/add" className="button quiet">
                   Use your own chapter
                 </Link>
+                <button type="button" className="link" onClick={openTour}>
+                  Take the walkthrough
+                </button>
               </div>
             </div>
             <ol className="start-steps" aria-label="How to start">
               <li>
                 <b>1</b>
                 <span>
-                  <strong>Choose a chapter</strong> below, or add your own.
+                  <strong>Choose a chapter</strong> Pick one below, or add your own.
                 </span>
               </li>
               <li>
                 <b>2</b>
                 <span>
-                  <strong>Choose your language</strong> at the top. Now showing: {language.native} ({language.name}).
+                  <strong>Choose your language</strong> Use the box at the top. Now: {language.native} ({language.name}).
                 </span>
               </li>
               <li>
                 <b>3</b>
                 <span>
-                  <strong>Choose a way in</strong>: Bridge, Access or Foundation.
+                  <strong>Choose a way in</strong> Bridge, Access or Foundation.
                 </span>
               </li>
             </ol>
           </div>
+        </section>
+
+        <section className="wrap section" aria-labelledby="how-title">
+          <h2 id="how-title">How a chapter reaches a student</h2>
+          <ol className="flow">
+            {FLOW.map(([face, title, body]) => (
+              <li key={title} className="card">
+                <span aria-hidden="true" className="flow-face">{face}</span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section className="wrap section" id="chapters" aria-labelledby="chapters-title">
@@ -91,7 +115,7 @@ export default function Home() {
               <li key={mode.key}>
                 <article className={`card mode ${mode.key}`}>
                   <h3>
-                    <span aria-hidden="true">{mode.face}</span> {mode.name} <span lang="te" className="native">{mode.te}</span>
+                    <span aria-hidden="true">{mode.face}</span> {mode.name} {language.code === "te" && <span lang="te" className="native">{mode.te}</span>}
                   </h3>
                   <p>{mode.who}</p>
                   <p className="soft small">{mode.barrier}</p>
