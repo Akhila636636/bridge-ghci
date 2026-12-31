@@ -53,6 +53,9 @@ export interface Overlay {
   blocks: Record<string, { gist?: string; lines?: string[]; title?: string; caption?: string; description?: string; brief?: string }>;
   questions: Record<string, { stem: string; options: string[]; why: string }>;
   doubts: Record<string, { q: string; a: string }>;
+  examples?: Record<string, { problem: string; steps: string[] }>;
+  /** Chart labels, keyed by their English. */
+  labels?: Record<string, string>;
   glossary: Record<string, { script: string; te: string; roman: string; meaning_te: string }>;
 }
 
@@ -71,9 +74,13 @@ export function overlay(pack: Pack, over: Overlay): Pack {
         const o = over.blocks[b.id] ?? {};
         if (b.kind === "figure") {
           const both = (value: { en: string } | undefined, te = "") => ({ en: value?.en ?? "", te });
-          return { ...b, title: both(b.title, o.title), caption: both(b.caption, o.caption), description: both(b.description, o.description), brief: both(b.brief, o.brief) };
+          return { ...b, data: b.data?.map((row) => ({ ...row, te: over.labels?.[String(row.en)] ?? "" })), title: both(b.title, o.title), caption: both(b.caption, o.caption), description: both(b.description, o.description), brief: both(b.brief, o.brief) };
         }
         return { ...b, gist: o.gist ?? "", lines: b.lines.map((line, i) => ({ ...line, te: o.lines?.[i] ?? "" })), equation: b.equation && { ...b.equation, spoken: { ...b.equation.spoken, te: "" } } };
+      }),
+      examples: s.examples?.map((ex) => {
+        const o = over.examples?.[ex.id];
+        return { ...ex, problem: { ...ex.problem, te: o?.problem ?? "" }, steps: ex.steps.map((step, i) => ({ ...step, te: o?.steps[i] ?? "" })) };
       }),
       questions: s.questions.map((q) => ({ ...q, te: over.questions[q.id] ?? { stem: "", options: [], why: "" } })),
     })),
