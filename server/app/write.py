@@ -136,8 +136,15 @@ def _words(pack: Pack, model: Model) -> None:
     for key in keys:
         term = pack.glossary[key]
         if new := made.get(term.en.lower()):
-            pack.glossary[key] = term.model_copy(update={"script": new.script, "te": new.te, "roman": new.roman, "meaning_te": \
-new.meaning_te, "meaning_en": term.meaning_en or new.meaning_en})
+            pack.glossary[key] = term.model_copy(
+                update={
+                    "script": new.script,
+                    "te": new.te,
+                    "roman": new.roman,
+                    "meaning_te": new.meaning_te,
+                    "meaning_en": term.meaning_en or new.meaning_en,
+                }
+            )
 
 
 def steps_in(pack: Pack) -> int:
