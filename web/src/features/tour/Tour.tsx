@@ -23,7 +23,7 @@ export const STEPS: Step[] = [
     title: "Choose your language",
     href: "/",
     where: "Top of every page",
-    body: "Use the Language box at the top right. Bridge offers 22 Indian languages, plus English. Telugu is complete for the sample chapter. Hindi covers its first section only. For other languages the English is shown, with a note, until their translation is ready.",
+    body: "Use the Language box at the top right. Bridge offers 22 Indian languages, plus English. The sample chapter is ready in Telugu and Hindi, with most of it in Tamil, Bengali and Marathi. A chapter you upload can be written in any of them.",
   },
   {
     title: "Pick a chapter",
@@ -47,19 +47,19 @@ export const STEPS: Step[] = [
     title: "Start reading (Foundation)",
     href: "/foundation",
     where: "Foundation",
-    body: "For children in Classes 3 to 5. Add a child, take the one-minute placement, then read stories aloud. Every step uses pictures and large buttons. A story reaches a child only after a teacher has checked it.",
+    body: "For children in Classes 3 to 5. Add a child, take the one-minute placement, then read stories aloud. Every step uses pictures and large buttons. In a chapter you add, a story reaches a child only after a teacher has checked it.",
   },
   {
     title: "The teacher's desk",
     href: "/teacher",
     where: "Teacher's desk",
-    body: "Teachers check the machine's translation, simpler English, questions, answers and stories before any student sees them. Approve each section, then publish. Nothing unchecked reaches a student.",
+    body: "Teachers check the machine's translation, simpler English, questions, answers and stories before any student sees them. Approve each section, then publish. In a chapter you add, nothing unchecked reaches a student. The Sound sample is still waiting for its Telugu check, and says so.",
   },
   {
     title: "Add your own chapter",
     href: "/add",
     where: "Add a chapter",
-    body: "Upload one chapter as a PDF or a clear photo of one page. Bridge finds the headings, paragraphs, figures and science words without AI. With an AI model or a Sarvam key, it also writes the translation and the questions. A teacher checks them afterwards.",
+    body: "Pick the language, then upload one chapter as a PDF or a clear photo of one page. Bridge finds the headings, paragraphs, figures and science words without AI. With an AI model or a Sarvam key, it also writes the translation and the questions. A teacher checks them afterwards.",
   },
   {
     title: "You are ready",

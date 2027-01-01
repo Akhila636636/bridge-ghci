@@ -1,8 +1,9 @@
+import { useStore } from "../../lib/store";
+import { useChapter } from "../reader/useChapter";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { api } from "../../lib/api";
 import { plain } from "../../lib/marks";
-import { isText, type Pack } from "../../lib/pack";
+import { isText } from "../../lib/pack";
 import { speak, stop, usePlaying } from "../../lib/speech";
 import { Marked, TermProvider } from "../../ui/Marked";
 import { Failed, Loading } from "../../ui/States";
@@ -16,14 +17,16 @@ import "../../styles/foundation.css";
 
 /** The same paragraph for three readers, next to each other. */
 export default function Modes() {
-  const [pack, setPack] = useState<Pack | "failed" | null>(null);
+  // The chapter in the reader's own language, not the Telugu it was prepared in.
+  const loaded = useChapter("sound");
+  const pack = loaded.state === "ready" ? loaded.pack : loaded.state === "failed" ? "failed" : null;
   const [term, setTerm] = useState<string | null>(null);
   const playing = usePlaying();
   useEffect(() => {
     document.title = "One page, three readers · Bridge";
-    api.chapter("sound").then(setPack, () => setPack("failed"));
     return stop;
   }, []);
+  const language = useStore((s) => s.profile.language);
   const glossary = pack && pack !== "failed" ? pack.glossary : undefined;
   const terms = useMemo(() => ({ glossary: glossary ?? {}, open: (id: string) => setTerm(id) }), [glossary]);
   if (pack === null) return <Loading what="Opening the page" />;
@@ -49,9 +52,10 @@ export default function Modes() {
                 Foundation
               </h2>
               <Bell ringing />
-              <p lang="te" className="panel-big">
-                గంట వణికింది. గాలి కదిలింది.
+              <p lang={language === "te" ? "te" : "en"} className="panel-big">
+                {language === "te" ? "గంట వణికింది. గాలి కదిలింది." : "The bell shook. The air moved."}
               </p>
+              {language !== "te" && <p className="soft small">Foundation teaches reading in Telugu only for now.</p>}
               <p className="panel-who">Class 3, learning to read</p>
               <Link href="/foundation" className="button quiet">
                 Start reading
@@ -67,7 +71,7 @@ export default function Modes() {
                     </span>
                   ))}
                 </p>
-                <p lang="te">
+                <p lang={language}>
                   {lines.map((l, i) => (
                     <span key={i}>
                       <Marked text={l.te} />{" "}
@@ -75,7 +79,7 @@ export default function Modes() {
                   ))}
                 </p>
               </div>
-              <p className="panel-who">Class 9, moving from Telugu to English</p>
+              <p className="panel-who">Class 9, moving from a regional language to English</p>
               <Link href="/read/sound" className="button">
                 Read the chapter
               </Link>

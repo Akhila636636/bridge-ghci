@@ -1,4 +1,5 @@
 import { useStore } from "./store";
+import { languageOf } from "./language";
 
 /**
  * Text on the student's pages in both languages. Keys read as the English, so
@@ -101,6 +102,7 @@ export type Phrase = keyof typeof TELUGU;
 
 export function useWords() {
   const ui = useStore((s) => s.ui);
-  const hindi = useStore((s) => s.profile.language === "hi");
-  return (phrase: Phrase, fill: Record<string, number> = {}): string => (ui === "te" ? TELUGU[phrase] : hindi ? phrase.replace(/Telugu/g, "Hindi") : phrase).replace(/\{(\w+)\}/g, (_, key: string) => String(fill[key] ?? ""));
+  const code = useStore((s) => s.profile.language);
+  const name = languageOf(code).name;
+  return (phrase: Phrase, fill: Record<string, number> = {}): string => (ui === "te" ? TELUGU[phrase] : phrase.replace(/Telugu/g, name)).replace(/\{(\w+)\}/g, (_, key: string) => String(fill[key] ?? ""));
 }

@@ -22,7 +22,7 @@ export default function Chapter({ id }: { id: string }) {
     [blocks.filter(isText).length, "paragraphs"],
     [blocks.filter((b) => !isText(b)).length, "figures and tables"],
     [Object.keys(pack.glossary).length, "key terms"],
-    [pack.stories?.length ?? 0, "checked stories"],
+    [pack.stories?.length ?? 0, pack.stories?.every((s) => pack.review.approved.includes(s.id)) ? "checked stories" : "stories, not checked yet"],
   ] as const;
   return (
     <div className="home">

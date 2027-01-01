@@ -5,7 +5,7 @@ export const MODES = [
     name: "Bridge",
     te: "చదువు",
     face: "📖",
-    who: "Telugu-medium students with English books",
+    who: "Students who studied in a regional language",
     barrier: "Barrier: language and reading level",
     path: (id: string) => `/read/${id}`,
   },

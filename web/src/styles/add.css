@@ -154,3 +154,13 @@ progress::-webkit-progress-value {
 progress::-moz-progress-bar {
   background: var(--kumkum);
 }
+
+.journey { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0; margin: 0 0 20px; }
+.journey li { display: flex; flex-direction: column; gap: 6px; border-top: 5px solid #d8d2cc; padding-top: 8px; font-size: 0.9rem; }
+.journey li b { font-size: 1.1rem; }
+.journey li.done { border-color: #a3122f; }
+.journey li[aria-current] { border-color: #ffc328; font-weight: 700; }
+.pick-first { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding: 16px 20px; border: 2px solid #1d1612; border-radius: 14px; }
+.pick-first p { margin: 0; }
+
+.add-main h1[tabindex]:focus { outline: none; }

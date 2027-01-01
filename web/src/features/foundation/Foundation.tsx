@@ -12,6 +12,7 @@ import "../../styles/kids.css";
 /** For Classes 3 to 5. Every step is a picture, a sound or one big button, so no reading is needed to use it. */
 export default function Foundation({ chapterId = "sample" }: { chapterId?: string }) {
   const id = chapterId === "sample" ? "sound" : chapterId;
+  const telugu = useStore((s) => s.profile.language === "te");
   const loaded = useChapter(id);
   const pack = loaded.state === "ready" ? loaded.pack : undefined;
   const stories = pack?.stories ?? [];
@@ -89,7 +90,8 @@ export default function Foundation({ chapterId = "sample" }: { chapterId?: strin
         ) : !child ? (
           <section className="kid-card" aria-label="Who is reading?">
             <Mascot size={180} cheer label="Who is reading?" />
-            <p className="kids-intro">Pick a child. Every step has a picture, a sound and one big button. Stories are used only after a teacher has checked them.</p>
+            <p className="kids-intro">Pick a child. Every step has a picture, a sound and one big button. {pack?.stories?.every((s) => pack.review.approved.includes(s.id)) ? "A teacher has checked these stories." : "A Telugu teacher has not checked these stories yet."}</p>
+            {(!telugu || (pack?.language ?? "te") !== "te") && <p className="notice">Foundation teaches reading in Telugu only for now.</p>}
             <button type="button" className="kid-button" aria-label="Say hello" onClick={() => void play("hello")}>
               🔊
             </button>

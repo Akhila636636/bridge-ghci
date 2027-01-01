@@ -527,3 +527,13 @@ div.kids .kid-tile {
     break-inside: avoid;
   }
 }
+
+.flow { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; counter-reset: flow; }
+.flow li { counter-increment: flow; }
+.flow h3::before { content: counter(flow) ". "; }
+.flow-face { font-size: 2rem; }
+
+/* On a phone the menu is one row that slides sideways, so the page starts higher. */
+@media (max-width: 640px) {
+  .site-nav { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+}
